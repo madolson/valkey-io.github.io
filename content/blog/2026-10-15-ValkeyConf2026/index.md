@@ -88,3 +88,5 @@ More contributions, more ideas, and more code to review. A good problem to have,
 ## Made it this far and have opinions? 
 
 Great. Valkey is built by the community and there’s always room for someone ready to turn those opinions into contributions. So, don’t keep it cached. Bring it to the [Valkey Community](https://valkey.io/community/).
+This added line holds two sentences. It should be flagged.
+This added line holds one sentence.
