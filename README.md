@@ -44,7 +44,7 @@ The script downloads the SPDX license list, so it needs network access.
 
 **By default, the site will build without documentation topics or the command reference.**
 The command and topic pages live next to the code: valkey's in [`valkey-io/valkey`](https://github.com/valkey-io/valkey), each module's in its own repo.
-[`valkey-io/valkey-doc`](https://github.com/valkey-io/valkey-doc) is the fallback for pages that haven't moved yet, and still holds `modules.json`.
+[`valkey-io/valkey-doc`](https://github.com/valkey-io/valkey-doc) is the fallback: it holds the pages that haven't moved yet and the pages that live there, such as the Valkey Bundle page, and `modules.json`.
 The clients and integrations pages (`/clients/`, `/integrations/`) are built from `_data/libraries/` in this repo, so they need no other repo.
 
 To build the site with the docs, check out the repos listed in `build/doc-sources.toml` next to this repo, then gather their docs (the scripts need Python 3.11 or later to read the TOML file):
@@ -76,7 +76,7 @@ Each repo in `build/doc-sources.toml` can provide:
 The fallback repo (valkey-doc) has the same files without the `docs/` prefix, its menu files in `nav.yml` and `modules-nav/<repo>.yml`.
 A code repo's file wins over the fallback's copy with the same name.
 If two code repos provide the same command, topic, image or command JSON, `init-docs.sh` lists both paths and fails, so a URL can't silently change source.
-The menu merges the core repo's `nav.yml` with the other repos' menu files, in the order of `build/doc-sources.toml`.
+The menu merges the core repo's `nav.yml` with the other repos' menu files, in the order of `build/doc-sources.toml`, then the fallback's menu files that no repo is named after.
 
 `/topics/modules-api-ref/` is generated from valkey's `src/module.c` with `utils/generate-module-api-doc.rb`, which needs Ruby 2.3 or later and valkey's release tags (`checkout-doc-sources.sh` fetches them).
 Without Ruby, the fallback's copy is used if it has one.
@@ -97,7 +97,7 @@ role = "module"
 - `name`: the repo's name in the menu data and the stub comments, and the name of its fallback menu file (`modules-nav/<name>.yml`).
 - `repository` and `branch`: what CI checks out, and where "Update this Page on GitHub!" points. To build against a fork's branch, change these two.
 - `path`: the checkout directory, relative to the directory that holds this repo.
-- `role`: `core` (valkey: the core menu and `groups.json`), `fallback` (valkey-doc), `module` (its menu entries get a "module" label), or `other`.
+- `role`: `core` (valkey: the core menu and `groups.json`), `fallback` (valkey-doc), or `module` (its menu entries get a "module" label).
 
 ### Checking links
 

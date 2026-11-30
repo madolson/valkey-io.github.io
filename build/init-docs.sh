@@ -285,6 +285,13 @@ for i in "${!names[@]}"; do
         link_first "build-nav/${names[$i]}.yml" "$sources/${paths[$i]}/docs/nav.yml" "$fallback_dir/modules-nav/${names[$i]}.yml"
     fi
 done
+# The fallback's own menu: its menu files that no source is named after.
+rm -f "build-nav/${names[$fallback]}.yml"
+for f in "$fallback_dir"/modules-nav/*.yml; do
+    [ -f "$f" ] && [ ! -e "build-nav/$(basename "$f")" ] || continue
+    { cat "$f"; echo; } >> "build-nav/${names[$fallback]}.yml"
+    echo "Added ${f#"$sources"/} to build-nav/${names[$fallback]}.yml"
+done
 
 link_first _data/groups.json "$core_dir/docs/groups.json" "$fallback_dir/groups.json"
 for datafile in modules.json resp2_replies.json resp3_replies.json; do

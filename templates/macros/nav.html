@@ -37,7 +37,7 @@
         never matched below, so they're left out. -#}
     {%- set sources = [] -%}
     {%- set doc_sources = load_data(path=extra.doc_sources_path, format="toml") -%}
-    {%- for name in [s.name for s in doc_sources.source if s.role not in ["core", "fallback"]] -%}
+    {%- for name in [s.name for s in doc_sources.source if s.role != "core"] -%}
         {%- set entries = load_data(path=extra.nav_sources_path ~ name ~ ".yml", format="yaml", required=false) -%}
         {%- if entries -%}
             {%- set_global sources = [...sources, {"name": name, "entries": entries}] -%}

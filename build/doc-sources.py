@@ -13,7 +13,7 @@ import os
 import tomllib
 
 KEYS = ["name", "repository", "branch", "path", "role"]
-ROLES = ["core", "module", "fallback", "other"]
+ROLES = ["core", "module", "fallback"]
 
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "doc-sources.toml")
 

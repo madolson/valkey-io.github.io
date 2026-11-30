@@ -18,8 +18,9 @@
 #                         the generated module API reference. Exactly one.
 #               module    A module: its menu entries get a "module" label.
 #               fallback  valkey-doc: pages, menus and data files that haven't
-#                         moved to a code repo yet. Exactly one.
-#               other     Any other repo with docs.
+#                         moved to a code repo yet, and pages that live there,
+#                         such as the Valkey Bundle page. Its menu files that
+#                         no source is named after are merged last. Exactly one.
 #
 # To add a module, add a [[source]] table with role = "module" where its menu
 # entries should go, for example:
@@ -67,13 +68,6 @@ repository = "valkey-io/valkey-ldap"
 branch = "main"
 path = "valkey-ldap"
 role = "module"
-
-[[source]]
-name = "valkey-bundle"
-repository = "valkey-io/valkey-bundle"
-branch = "mainline"
-path = "valkey-bundle"
-role = "other"
 
 [[source]]
 name = "valkey-large-object"
