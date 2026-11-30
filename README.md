@@ -1,7 +1,7 @@
 # Valkey.io website
 
 This repo contains the source for the valkey.io website (build scripts, template, blog posts, stylesheets, etc.).
-The build integrates content from [`valkey-io/valkey-doc`](https://github.com/valkey-io/valkey-doc) and the commands definitions from [`valkey-io/valkey`](https://github.com/valkey-io/valkey), [`valkey-io/valkey-bloom`](https://github.com/valkey-io/valkey-bloom), and [`valkey-io/valkey-json`](https://github.com/valkey-io/valkey-json) (see [Build Locally](#build-locally) below for more details)
+The build integrates the command and topic docs from [`valkey-io/valkey`](https://github.com/valkey-io/valkey) and the module repos, with [`valkey-io/valkey-doc`](https://github.com/valkey-io/valkey-doc) as the fallback (see [Building additional content](#building-additional-content) below).
 
 ## Contributing
 
@@ -43,79 +43,61 @@ The script downloads the SPDX license list, so it needs network access.
 ## Building additional content
 
 **By default, the site will build without documentation topics or the command reference.**
-The content for documentation topics is stored within the `valkey-io/valkey-doc` repo.
-The content for the command reference page is in the `valkey-io/valkey` repo.
+The command and topic pages live next to the code: valkey's in [`valkey-io/valkey`](https://github.com/valkey-io/valkey), each module's in its own repo.
+[`valkey-io/valkey-doc`](https://github.com/valkey-io/valkey-doc) is the fallback for pages that haven't moved yet, and still holds `modules.json`.
 The clients and integrations pages (`/clients/`, `/integrations/`) are built from `_data/libraries/` in this repo, so they need no other repo.
 
-If you want to build the site with this content, you'll need to have a local copy of `valkey-io/valkey-doc` and `valkey-io/valkey` _outside_ of this repo.
-Then follow the instructions to [build the documentation topics](#building-the-documentation-topics) and/or [build the command reference](#building-the-command-reference).
-The instructions show how to use scripts that create symbolic links to the `valkey-io/valkey-doc` and `valkey-io/valkey` repos as well as create a series of empty stub files that tell Zola to create pages.
-
-### Building the documentation topics
-
-Documentation 'topics' (i.e. `/topics/keyspace/`, `/topics/encryption/`, `/topics/transactions/`) source content from `valkey-io/valkey-doc`.
-
-```mermaid
-flowchart TD
-    A[Webpage: /topics/keyspace/ ]
-    A --> B[Template: valkey-io/valkey-website]
-    B --> H[Repo: valkey-io/valkey-doc ] --> I[File: /topics/keyspace.md ] --> Y[Topic content]
-```
-
-Let's say that this repo and your local copy of `valkey-io/valkey-doc` reside in the same directory.
-First, stop the `zola serve` process if you're running it.
-From the root directory of this repo run:
+To build the site with the docs, check out the repos listed in `build/doc-sources.csv` next to this repo, then gather their docs:
 
 ```shell
-# You should only need to run this once or when you add a new topic.
-./build/init-topics.sh ../valkey-doc/topics
+# Clones the repos that aren't there yet (shallow, so it's quick).
+./build/checkout-doc-sources.sh ..
+# Run again when you add or remove a command or topic, or change a command's group or container.
+./build/init-docs.sh ..
 ```
 
-Then, restart Zola.
-Point your browser at `http://127.0.0.1:1111/topics/` and you should see the fully populated list of topics.
-All files created in this process are ignored by git.
-Commit your changes to your local copy of `valkey-io/valkey-doc`.
+Then restart `zola serve`.
+`init-docs.sh` links the docs into `build-*` directories and writes a stub file in `content/commands/` or `content/topics/` for each page; all of them are ignored by git.
+Edit the pages in their own repos; every page links to its source with "Update this Page on GitHub!".
+The script uses [jq](https://jqlang.org/), if installed, to store each command's group and container for the documentation menu; without it the site still builds, but more slowly.
 
-### Building the command reference
+### Where the docs come from
 
-The command reference (i.e. `/commands/set/`, `/commands/get/`, `/commands/lolwut/`) sources information from `valkey-io/valkey`, `valkey-io/valkey-bloom`, and `valkey-io/valkey-doc`.
-`valkey-io/valkey`, `valkey-io/valkey-bloom`, `valkey-io/valkey-json`, `valkey-io/valkey-search` and `valkey-io/valkey-large-object` provides the command metadata (items like computational complexity, version history, arguments, etc)
-whilst `valkey-io/valkey-doc` provides the command description and the command reply.
+Each repo in `build/doc-sources.csv` can provide:
 
-```mermaid
-flowchart TD
-    A[Webpage: valkey.io/commands/set]
-    A --> B[Template: valkey-io/valkey-website]
-    B --> F[Repo: valkey-io/valkey ] --> G[File: /src/commands/set.json ] --> X[Command Metadata]
-    B --> H[Repo: valkey-io/valkey-doc ] --> I[File: /commands/set.md ] --> Y[Command Description]
-    H --> J[Files: /resp2_replies.json,<br/>/resp3_replies.json] --> Z[Command Reply]
+| File | Page |
+|---|---|
+| `docs/commands/<name>.md` | `/commands/<name>/`, with the metadata from `src/commands/<name>.json` |
+| `docs/topics/<name>.md`, and images next to it | `/topics/<name>/` |
+| `docs/nav.yml` | Its entries in the documentation menu |
+| `docs/groups.json` (core repo only) | The command groups |
+
+`src/commands/<name>.json` is the command's metadata (arguments, complexity, history); it gets a page only if some repo has `docs/commands/<name>.md`.
+The fallback repo (valkey-doc) has the same files without the `docs/` prefix, its menu files in `nav.yml` and `modules-nav/<repo>.yml`.
+A code repo's file wins over the fallback's copy with the same name.
+If two code repos provide the same command, topic, image or command JSON, `init-docs.sh` lists both paths and fails, so a URL can't silently change source.
+The menu merges the core repo's `nav.yml` with the other repos' menu files, in the order of `build/doc-sources.csv`.
+
+`/topics/modules-api-ref/` is generated from valkey's `src/module.c` with `utils/generate-module-api-doc.rb`, which needs Ruby 2.3 or later and valkey's release tags (`checkout-doc-sources.sh` fetches them).
+Without Ruby, the fallback's copy is used if it has one.
+
+### Adding a repo
+
+Add a row to `build/doc-sources.csv`; nothing else in this repo needs to change.
+
+```csv
+name,repository,branch,path,role
+valkey-bloom,valkey-io/valkey-bloom,unstable,valkey-bloom,module
 ```
 
-Let's say that this repo and your local copy of `valkey-io/valkey-doc`, `valkey-io/valkey-bloom`, `valkey-io/valkey-json`, `valkey-io/valkey-search`,
-`valkey-io/valkey-large-object` and `valkey-io/valkey` reside in the same directories.
-
-First, stop the `zola serve` process if you're running it.
-From the root directory of this repo run:
-
-```shell
-# You should only need to run this once or when you add a new command,
-# or when a command's group or container changes.
-./build/init-commands.sh ../valkey-doc/commands ../valkey/src/commands \
-    ../valkey-bloom/src/commands ../valkey-json/src/commands ../valkey-search/src/commands \
-    ../valkey-large-object/src/commands
-```
-
-The script uses [jq](https://jqlang.org/), if installed, to store each command's group and container for the documentation menu.
-Without jq, the site still builds correctly, but more slowly.
-
-Then, restart Zola.
-Point your browser at `http://127.0.0.1:1111/commands/` and you should see the fully populated list of topics.
-All files created in this process are ignored by git.
-Commit your changes to your local copy of `valkey-io/valkey-doc` for description changes and `valkey-io/valkey` for command JSON changes (if you have any).
+- `name`: the repo's name in the menu data and the stub comments, and the name of its fallback menu file (`modules-nav/<name>.yml`).
+- `repository` and `branch`: what CI checks out, and where "Update this Page on GitHub!" points. To build against a fork's branch, change these two.
+- `path`: the checkout directory, relative to the directory that holds this repo.
+- `role`: `core` (valkey: the core menu and `groups.json`), `fallback` (valkey-doc), `module` (its menu entries get a "module" label), or `other`.
 
 ### Checking links
 
-Pull requests and deploys check the built site for links to missing pages or `#anchors`, and for valkey-doc links that weren't converted to site URLs.
+Pull requests and deploys check the built site for links to missing pages or `#anchors`, and for doc links that weren't converted to site URLs.
 To run the checks locally (needs [lychee](https://lychee.cli.rs/) and jq), set up the topics and commands as above, then:
 
 ```shell
