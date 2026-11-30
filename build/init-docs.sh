@@ -125,7 +125,30 @@ topic_from() { # <file> <repo index> <path in repo>
     fi
 }
 
+# The module API reference is generated from the core repo's src/module.c.
+# It needs Ruby >= 2.3, and the core repo's git tags for "Available since".
+generate_api_ref() {
+    local valkey="$sources/${paths[$core]}"
+    if ! [ -f "$valkey/utils/generate-module-api-doc.rb" ]; then
+        echo "Warning: $valkey/utils/generate-module-api-doc.rb not found: modules-api-ref.md is not generated, the fallback repo's copy is used if it has one."
+        return 1
+    fi
+    if ! ruby -e 'exit(Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("2.3"))' 2>/dev/null; then
+        echo "Warning: Ruby >= 2.3 not found: modules-api-ref.md is not generated, the fallback repo's copy is used if it has one."
+        return 1
+    fi
+    if ! (cd "$valkey" && ruby utils/generate-module-api-doc.rb) > build-topics/modules-api-ref.md; then
+        echo "Warning: utils/generate-module-api-doc.rb failed: the fallback repo's modules-api-ref.md is used if it has one."
+        rm -f build-topics/modules-api-ref.md
+        return 1
+    fi
+    echo "Generated modules-api-ref.md from ${names[$core]} src/module.c."
+}
+
 for i in "${order[@]}"; do
+    if [ "$i" = "$fallback" ] && [ ! -e build-topics/modules-api-ref.md ] && generate_api_ref; then
+        write_topic_stub modules-api-ref "$core" src/module.c
+    fi
     dir=$(docs_dir "$i" topics)
     for fname in "$sources/${paths[$i]}/$dir"/*; do
         [ -f "$fname" ] && topic_from "$fname" "$i" "$dir/${fname##*/}"

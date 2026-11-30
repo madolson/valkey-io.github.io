@@ -15,5 +15,10 @@ tail -n +2 "$registry" | while IFS=, read -r name repository branch path role; d
         continue
     fi
     git clone --quiet --depth 1 --branch "$branch" "https://github.com/$repository.git" "$path"
+    # The core repo's release tags fill in "Available since" in the
+    # generated module API reference. Each tag needs only its own commit.
+    if [ "$role" = core ]; then
+        git -C "$path" fetch --quiet --depth 1 origin '+refs/tags/*:refs/tags/*'
+    fi
     echo "$name: cloned $repository $branch into $path"
 done
