@@ -28,7 +28,8 @@ The best way to follow Planet Valkey is through its Atom feed, using a feed read
 There are many other excellent feed readers available as well (recommendations on [Reddit](https://www.reddit.com/r/rss/comments/1nfvw5o/what_are_the_best_rss_feed_reader_apps_with_a/), [Hacker News](https://news.ycombinator.com/item?id=41378686), and [Read less](https://www.readless.app/blog/best-rss-readers-2026)).
 Alternatively, you can visit the Planet Valkey [website](https://planet.valkey.io/) directly and browse the latest posts.
 
-> **Can I follow the news via the [#planet-feed](https://app.slack.com/client/THDV9665P/C0C19F053CP) channel on the [Valkey Slack](https://valkey.io/slack)?** <br /> Yes, but you will miss some news.  I do not recommend it because [Slack is a Suboptimal Feed Reader](https://jfg-mysql.blogspot.com/2025/11/slack-suboptimal-feed-reader.html).
+> **Can I follow the news via the [#planet-feed](https://app.slack.com/client/THDV9665P/C0C19F053CP) channel on the [Valkey Slack](https://valkey.io/slack)?** <br /> Yes, but you will miss some news.
+> I do not recommend it because [Slack is a Suboptimal Feed Reader](https://jfg-mysql.blogspot.com/2025/11/slack-suboptimal-feed-reader.html).
 
 Planet for the Valkey Community was launched as an experimental demonstration.
 While it served its purpose, the URL (`valkey-demo.oursqlcommunity.org`) was never intended to be permanent.
@@ -36,7 +37,8 @@ Reusing the [Planet for the MySQL Community](https://planet.oursqlcommunity.org/
 
 The new site is hosted under a URL more closely associated with the Valkey Project, gets rid of the "demo" branding, and has a cleaner name.
 
-Planet Valkey is an open community project, and everyone is welcome to contribute.  If you...
+Planet Valkey is an open community project, and everyone is welcome to contribute.
+If you...
 - **Publish Valkey-related content** and would like it to appear on Planet Valkey, submit your feed by filing an [issue](https://github.com/valkey-io/planet/issues) or opening a [pull request](https://github.com/valkey-io/planet/pulls).
 - **Are interested in learning more, proposing a feed, reporting an issue, or contributing improvements**, visit the [GitHub repository](https://github.com/valkey-io/planet/).
 - **Want to discuss the project**, join the [#planet-discussion](https://app.slack.com/client/THDV9665P/C0C4NS3SDQV) channel in the [Valkey Slack](https://valkey.io/slack).

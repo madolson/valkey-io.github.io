@@ -12,7 +12,8 @@ featured = false
 featured_image = "/assets/media/featured/random-01.webp"
 +++
 
-What have people been saying since the [last what's new post](/blog/may-roundup/)? Read on to find out.
+What have people been saying since the [last what's new post](/blog/may-roundup/)?
+Read on to find out.
 
 ## News and Press
 

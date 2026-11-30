@@ -14,9 +14,12 @@ featured_image = "/assets/media/featured/random-01.webp"
 
 +++
 
-> **Due to changes in the [Bitnami catalog](https://github.com/bitnami/charts/issues/35164)**, the contents of this blog post are, as of September 2025, likely out-of-date and the helm chart **does not represent an operational best practice** without a subscription. This post is preserved for historical reference only. You can track work towards a project-provided Helm chart at [valkey-io/valkey#2371](https://github.com/valkey-io/valkey/issues/2371).
+> **Due to changes in the [Bitnami catalog](https://github.com/bitnami/charts/issues/35164)**, the contents of this blog post are, as of September 2025, likely out-of-date and the helm chart **does not represent an operational best practice** without a subscription.
+> This post is preserved for historical reference only.
+> You can track work towards a project-provided Helm chart at [valkey-io/valkey#2371](https://github.com/valkey-io/valkey/issues/2371).
 
-Valkey is a high-performance key/value datastore that supports workloads such as caching, and message queues, supporting many data types including strings, numbers, hashes, bitmaps, and more. Valkey can run in standalone or cluster mode for replication and high availability.
+Valkey is a high-performance key/value datastore that supports workloads such as caching, and message queues, supporting many data types including strings, numbers, hashes, bitmaps, and more.
+Valkey can run in standalone or cluster mode for replication and high availability.
 
 [Bitnami](https://bitnami.com/) offers a number of secure, up-to-date, and easy to deploy charts for a number of popular open source applications.
 
@@ -26,7 +29,8 @@ This blog will serve as a walkthrough on how you can deploy and use the [Bitnami
 
 Before starting the deployment, make sure that you have the following prerequisites:
 - An operational Kubernetes cluster.
-- An installed and configured kubectl CLI and Helm v3.x package manager. If you need help with these steps, check our article “[Learn how to install kubectl and Helm v3.x.](https://docs.bitnami.com/kubernetes/get-started-kubernetes#step-3-install-kubectl-command-line)”
+- An installed and configured kubectl CLI and Helm v3.x package manager.
+  If you need help with these steps, check our article “[Learn how to install kubectl and Helm v3.x.](https://docs.bitnami.com/kubernetes/get-started-kubernetes#step-3-install-kubectl-command-line)”
 - Optional: Access to [VMware Tanzu Application Catalog](https://app-catalog.vmware.com/catalog).
 
 # Deploying the Bitnami package for the Valkey Helm chart
@@ -35,7 +39,8 @@ The sections below describe the steps to configure the deployment, get and deplo
 
 ## Getting and deploying the Bitnami package for Valkey Helm chart
 
-You can deploy the [community](https://github.com/bitnami/charts/blob/main/LICENSE.md) Bitnami-packaged Valkey Helm chart from the open source Bitnami Application Catalog. Alternatively, if you have access to an enterprise Tanzu Application Catalog instance, it can also be deployed from there.
+You can deploy the [community](https://github.com/bitnami/charts/blob/main/LICENSE.md) Bitnami-packaged Valkey Helm chart from the open source Bitnami Application Catalog.
+Alternatively, if you have access to an enterprise Tanzu Application Catalog instance, it can also be deployed from there.
 
 ### Deploying the open source version of the chart through Bitnami Application Catalog
 
@@ -48,11 +53,15 @@ $ helm install myvalkey oci://registry-1.docker.io/bitnamicharts/valkey --set au
 
 ### Deploying the enterprise version of the chart through Tanzu Application Catalog
 
-The following steps describe navigating the Tanzu Application Catalog and getting the instructions to deploy Valkey in your cluster. This example shows a Valkey chart built using Ubuntu 22 as the base OS image, but feel free to customize the chart depending on your needs.
+The following steps describe navigating the Tanzu Application Catalog and getting the instructions to deploy Valkey in your cluster.
+This example shows a Valkey chart built using Ubuntu 22 as the base OS image, but feel free to customize the chart depending on your needs.
 
 1. Navigate to [app-catalog.vmware.com](https://app-catalog.vmware.com) and sign in to your catalog with your VMware account.
 ![Tanzu Library](images/using-bitnami-valkey-chart_1.png)
-3. In the My Applications section, search for Valkey and request it for your catalog. It is supported by Photon, Ubuntu, RHEL UBI, and Debian Linux distributions. On the next screen, you will find the instructions for deploying the chart on your cluster. Make sure that your cluster is up and running.
+3. In the My Applications section, search for Valkey and request it for your catalog.
+   It is supported by Photon, Ubuntu, RHEL UBI, and Debian Linux distributions.
+   On the next screen, you will find the instructions for deploying the chart on your cluster.
+   Make sure that your cluster is up and running.
 4. Execute **kubectl cluster-info**, then run the commands you will find in the Consume your Helm chart section.
 
 ![Tanzu Application Catalog](images/using-bitnami-valkey-chart_2.png)
@@ -101,7 +110,8 @@ myvalkey-master:6379> get test_key
 
 ## Using a Python environment
 
-The next example explains how to connect to Valkey using a Python script. To run the script, first, it is needed to provide a Python environment and install Python’s Redis package.
+The next example explains how to connect to Valkey using a Python script.
+To run the script, first, it is needed to provide a Python environment and install Python’s Redis package.
 
 ```bash
 $ kubectl run -it  python-redis --image=bitnami/python -- bash
@@ -147,7 +157,8 @@ b'bar'
 
 ## Using Valkey as a cache for WordPress
 
-Valkey can also work as an object cache for a WordPress deployment. The following steps will show you how to set up this scenario.
+Valkey can also work as an object cache for a WordPress deployment.
+The following steps will show you how to set up this scenario.
 
 First, it is needed to create the configuration for the WordPress deployment, in this case, Valkey’s parameters and the user credential for the site administrator are set.
 
@@ -180,16 +191,20 @@ service/mywp-wordpress LoadBalancer 10.100.136.181 192.168.49.50   80:31116/TCP,
 
 Using the external IP, browse to the admin page and log in using the previously set credentials.
 
-You will be able to see the WordPress administrator UI where you can search for `Redis Object Cache` plugin, and then install and activate it. After enabling it, wait for some metrics to appear:
+You will be able to see the WordPress administrator UI where you can search for `Redis Object Cache` plugin, and then install and activate it.
+After enabling it, wait for some metrics to appear:
 
 ![Redis Object Cache Metrics](images/using-bitnami-valkey-chart_4.png)
 
-This is only a drop in the bucket of what can be done with Valkey. Thereafter you could easily integrate Valkey into your projects.
+This is only a drop in the bucket of what can be done with Valkey.
+Thereafter you could easily integrate Valkey into your projects.
 
 # Support and resources
 
-The Bitnami package for Valkey is available in both the community version, through the [Bitnami GitHub repository](https://github.com/bitnami/charts/tree/main/bitnami/valkey/#installing-the-chart), as well as the enterprise version, [Tanzu Application Catalog](https://app-catalog.vmware.com/catalog/f1242d16-218e-4773-8856-adcb2b2006e9/branch/1542f88a-71c4-42ed-b79c-89bd2063ac9a). Learn more about the differences between these two catalogs in this [blog post](https://tanzu.vmware.com/content/blog/open-source-vs-enterprise-edition-of-vmware-bitnami-application-catalog).
+The Bitnami package for Valkey is available in both the community version, through the [Bitnami GitHub repository](https://github.com/bitnami/charts/tree/main/bitnami/valkey/#installing-the-chart), as well as the enterprise version, [Tanzu Application Catalog](https://app-catalog.vmware.com/catalog/f1242d16-218e-4773-8856-adcb2b2006e9/branch/1542f88a-71c4-42ed-b79c-89bd2063ac9a).
+Learn more about the differences between these two catalogs in this [blog post](https://tanzu.vmware.com/content/blog/open-source-vs-enterprise-edition-of-vmware-bitnami-application-catalog).
 
-To solve the problems you may have with the Bitnami community packages—including deployment support, operational support, and bug fixes—please open an issue in the Bitnami [Helm charts](https://github.com/bitnami/charts) or [containers](https://github.com/bitnami/containers) GitHub repositories. Also, if you want to contribute to the catalog, feel free to send us a [pull request](https://github.com/bitnami/containers/pulls), and the team will check it and guide you in the process for a successful merge.
+To solve the problems you may have with the Bitnami community packages—including deployment support, operational support, and bug fixes—please open an issue in the Bitnami [Helm charts](https://github.com/bitnami/charts) or [containers](https://github.com/bitnami/containers) GitHub repositories.
+Also, if you want to contribute to the catalog, feel free to send us a [pull request](https://github.com/bitnami/containers/pulls), and the team will check it and guide you in the process for a successful merge.
 
 If you are interested in learning more about the Tanzu Application Catalog in general, check out the [product webpage](https://tanzu.vmware.com/application-catalog).

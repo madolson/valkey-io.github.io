@@ -75,30 +75,35 @@ It needs Valkey 8.0 or later on Linux.
 
 ![Request path through the module. A client sends a command to the Valkey main thread, which blocks only that client and hands the transfer to a streaming task. The streaming task moves the object as a window of chunks in parallel, for both SET and GET. Chunks move between two kinds of segment pools, DRAM cache segments (four shown) and disk staging segments (two shown). Each segment has its own talc allocator and is registered with both EFA and io_uring. Bytes cross the network by RDMA directly between those segments and the client's EFA-registered memory. Each segment pool has its own io_uring engine to the object files on XFS: the DRAM cache engine reads objects into the cache, and the staging engine reads and writes them.](request_path.svg)
 
-**Data type.** A Large Object data type holds a small descriptor, not the object's bytes: an object ID, the length and a CRC32C checksum.
+**Data type.**
+A Large Object data type holds a small descriptor, not the object's bytes: an object ID, the length and a CRC32C checksum.
 The bytes live in the module's segments or in a file, depending on the operating mode.
 An object can be up to `largeobj.max-object-size` (512 MiB by default, configurable), and in `Dram` mode it must fit in one segment.
 Like a String, this is a single value data type.
 
-**Engine.** Every `GET` and `SET` blocks only the client that issues the command, in every storage and transport mode.
+**Engine.**
+Every `GET` and `SET` blocks only the client that issues the command, in every storage and transport mode.
 The module moves the data on its own worker threads (8 by default, `largeobj.worker-threads`) while the Valkey main thread keeps serving everyone else.
 Objects are streamed in chunks (1 MiB by default, `largeobj.chunk-size`), up to 64 at a time (`largeobj.max-buffers-per-op`), and each chunk moves on as soon as its source has produced it, so network and disk transfers overlap.
 In `Tiered` mode the chunks pass through a bounded window of reused staging buffers, so a transfer never allocates the whole object.
 
-**Memory.** Data sent or received over EFA must sit in memory registered with the EFA network card, and registering is too slow to do on every transfer.
+**Memory.**
+Data sent or received over EFA must sit in memory registered with the EFA network card, and registering is too slow to do on every transfer.
 So the module allocates memory from Valkey in large segments (1 GiB each by default, `largeobj.segment-size`), which count toward `used_memory` and `maxmemory`, and registers each segment when it is created.
 In `Tiered` mode the segments are registered with io_uring as well, for performance, so the kernel pins their pages once instead of on every disk read and write, and one buffer serves the network and the disk without a copy.
 Inside each segment, the module's own allocator hands out exact-sized, 4 KiB-aligned slots.
 The DRAM cache pool starts with one segment and adds more as it fills, up to `maxmemory`.
 In `Dram` mode it holds every object, and in `Tiered` mode it acts as a read cache, next to the fixed-size disk staging segment pool described below.
 
-**Disk.** In `Tiered` mode every object is a file on block storage, such as local NVMe or network-attached block storage like Amazon EBS, and DRAM is a read cache.
+**Disk.**
+In `Tiered` mode every object is a file on block storage, such as local NVMe or network-attached block storage like Amazon EBS, and DRAM is a read cache.
 The module reads and writes the files with direct I/O through io_uring, so object bytes skip the operating system's page cache.
 Writes and cache misses pass through the fixed-size disk staging segment pool, which totals `largeobj.disk-staging-size` of DRAM.
 An object is copied into the DRAM cache on its first read by default, and when the cache is full, less frequently used copies are dropped while the objects stay on disk.
 When the disk limit or `maxmemory` is reached, a write evicts the least recently used large objects that `maxmemory-policy` allows, as core Valkey does.
 
-**Transport.** The RDMA commands use [libfabric](https://ofiwg.github.io/libfabric/).
+**Transport.**
+The RDMA commands use [libfabric](https://ofiwg.github.io/libfabric/).
 A client sends `BLOB.RDMA_HELLO` once per connection with its libfabric endpoint address, and the reply lists the server's addresses.
 Each `BLOB.RDMA_GET` or `BLOB.RDMA_SET` then lists one or more remote addresses in the client's registered memory, each with its memory key and length, in one registered region or several, and the server writes to or reads from them directly.
 The object bytes never travel on the Valkey TCP connection, which carries only the command and the transfer details.
@@ -106,7 +111,8 @@ The server starts every transfer, so a client never gets access to server memory
 `BLOB.TCP_SET` and `BLOB.TCP_GET` carry the bytes on the normal connection and work with any client.
 The default `EfaDirect` provider needs EFA hardware.
 
-**Integrity.** `BLOB.RDMA_SET` can send a CRC32C checksum that the server verifies, and `BLOB.RDMA_GET` returns the stored checksum and the length so the client can verify what it received.
+**Integrity.**
+`BLOB.RDMA_SET` can send a CRC32C checksum that the server verifies, and `BLOB.RDMA_GET` returns the stored checksum and the length so the client can verify what it received.
 
 ## How fast it runs
 
@@ -132,11 +138,13 @@ Each cell shows stock Valkey → the module.
 
 The results:
 
-- The module moved 1.9x to 4.2x the throughput of stock Valkey from 8 MiB up, and 1.2x at 1 MiB. Its total stayed between 372 and 399 Gbps at every size, while stock Valkey's fell from 305 Gbps at 1 MiB to 89 Gbps at 500 MiB.
+- The module moved 1.9x to 4.2x the throughput of stock Valkey from 8 MiB up, and 1.2x at 1 MiB.
+  Its total stayed between 372 and 399 Gbps at every size, while stock Valkey's fell from 305 Gbps at 1 MiB to 89 Gbps at 500 MiB.
 - A `PING` from a separate client waited at most 0.4 ms at p99 with the module, against 1.2-48 ms with stock Valkey.
 - From 8 MiB up the module evicted 2.8 to 3.9 times faster than stock Valkey (2,670 against 955 per second at 8 MiB), because it accepted that many more `SET`s, and it rejected none at any size.
 - On the same instance type, the module node held 108 TB on NVMe, about 150 times the 640 GiB that stock Valkey held in DRAM.
-- With the DRAM cache turned off, so that every `GET` reads from NVMe, `GET`s reached the same 215-216 Gbps as cache hits from DRAM, because the 16 local NVMe drives can read faster than the network can carry. The cache matters when storage is the limit, for example on network-attached block storage, where reads and writes share one bandwidth limit: every `GET` served from DRAM leaves that bandwidth to `SET`s.
+- With the DRAM cache turned off, so that every `GET` reads from NVMe, `GET`s reached the same 215-216 Gbps as cache hits from DRAM, because the 16 local NVMe drives can read faster than the network can carry.
+  The cache matters when storage is the limit, for example on network-attached block storage, where reads and writes share one bandwidth limit: every `GET` served from DRAM leaves that bandwidth to `SET`s.
 
 The workload: The server had a 108 TB disk limit on 16 instance-store NVMe drives striped under XFS.
 Two c8gn.16xlarge clients drove it over EFA with [cachecannon](https://github.com/cachecannon/cachecannon), using the same workload as the stock run: the same number of `GET` and `SET` connections per client, `GET`s over a 64 GiB hot set, and `SET`s of new keys at the same time.
@@ -144,7 +152,9 @@ The run filled the disk first, then ran at the limit.
 The stock results come from the [earlier section](#what-changes-when-values-reach-hundreds-of-megabytes).
 It is important to note that the test instances' network and storage bandwidth cap these numbers, so machines with higher limits can go much further.
 
-Table 3 is a separate run at lower concurrency. Each of the two clients ran 4 `GET` and 4 `SET` connections at 1 to 32 MiB, 2 and 2 at 64 and 256 MiB, and 1 and 1 at 500 MiB. With fewer requests in flight, the module's latency is lower than in Table 2.
+Table 3 is a separate run at lower concurrency.
+Each of the two clients ran 4 `GET` and 4 `SET` connections at 1 to 32 MiB, 2 and 2 at 64 and 256 MiB, and 1 and 1 at 500 MiB.
+With fewer requests in flight, the module's latency is lower than in Table 2.
 
 **Table 3: Lower latency with the Large Object module and optimal clients**
 
@@ -186,4 +196,5 @@ The RDMA commands need a client that implements the libfabric flow; Valkey GLIDE
 The second post in this series compares Valkey deployments for KV caching, over the network and on the GPU servers themselves, and shows how each performs against other object stores.
 The third goes deeper into model and inference architectures and how to configure Valkey for your inference setup.
 
-The module was developed with contributions from [Karthik Subbarao](https://github.com/KarthikSubbarao), [Cameron Zack](https://github.com/zackcam), [Neeraj Ramachandran](https://github.com/neerajr0), [Anita Ruangrotsakun](https://github.com/anitarua), [Nadav Levanoni](https://github.com/nadav-levanoni), [Kenny Chamberlin](https://github.com/kvcache), [Kevin McGehee](https://github.com/kevinmcgehee) and [Muhammad Ibrahim](https://github.com/ibrahimnd2000). Thanks also to everyone who shaped the design, to those who added support for the module in Valkey GLIDE and to those who built the LMCache integration.
+The module was developed with contributions from [Karthik Subbarao](https://github.com/KarthikSubbarao), [Cameron Zack](https://github.com/zackcam), [Neeraj Ramachandran](https://github.com/neerajr0), [Anita Ruangrotsakun](https://github.com/anitarua), [Nadav Levanoni](https://github.com/nadav-levanoni), [Kenny Chamberlin](https://github.com/kvcache), [Kevin McGehee](https://github.com/kevinmcgehee) and [Muhammad Ibrahim](https://github.com/ibrahimnd2000).
+Thanks also to everyone who shaped the design, to those who added support for the module in Valkey GLIDE and to those who built the LMCache integration.

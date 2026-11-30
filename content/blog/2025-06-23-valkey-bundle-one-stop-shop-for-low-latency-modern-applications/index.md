@@ -13,13 +13,16 @@ featured_image = "/assets/media/featured/random-02.webp"
 
 ![valkey-bundle](images/valkey-bundle.png)
 
-Are you looking to build low-latency, high-performance, feature-rich applications without the hassle of managing multiple dependencies? Meet *valkey-bundle* your new best friend in the world of modern application development!
+Are you looking to build low-latency, high-performance, feature-rich applications without the hassle of managing multiple dependencies?
+Meet *valkey-bundle* your new best friend in the world of modern application development!
 
-*valkey-bundle* enhances developer productivity by providing easy access to four tools in addition to the Valkey 8.1.1 through one container: [Valkey JSON](https://github.com/valkey-io/valkey-json), [Valkey Bloom](https://github.com/valkey-io/valkey-bloom), [Valkey Search](https://github.com/valkey-io/valkey-search), and [Valkey LDAP](https://github.com/valkey-io/valkey-ldap). *valkey-bundle* enables teams to leverage native JSON support for reliable document data handling, while implementing efficient data filtering using bloom, vector similarity search and handling authentication through LDAP. You have all these modules to pick from, mix and match for your requirements.
+*valkey-bundle* enhances developer productivity by providing easy access to four tools in addition to the Valkey 8.1.1 through one container: [Valkey JSON](https://github.com/valkey-io/valkey-json), [Valkey Bloom](https://github.com/valkey-io/valkey-bloom), [Valkey Search](https://github.com/valkey-io/valkey-search), and [Valkey LDAP](https://github.com/valkey-io/valkey-ldap). *valkey-bundle* enables teams to leverage native JSON support for reliable document data handling, while implementing efficient data filtering using bloom, vector similarity search and handling authentication through LDAP.
+You have all these modules to pick from, mix and match for your requirements.
 
 *valkey-bundle* provides a simplified development experience that eliminates dependency conflicts and reduces setup time with a single container deployment, teams can simplify their CI/CD pipelines while maintaining consistency across development and production environments.
 
-From a security perspective, *valkey-bundle* integrates enterprise grade authentication through Valkey LDAP, enabling cohesive integration with existing identity providers while maintaining strict access controls. This built-in security layer on top of existing Valkey Access Control Lists ([ACL](https://valkey.io/topics/acl/)) ensures that your data remains protected without sacrificing performance or adding complexity to your architecture.
+From a security perspective, *valkey-bundle* integrates enterprise grade authentication through Valkey LDAP, enabling cohesive integration with existing identity providers while maintaining strict access controls.
+This built-in security layer on top of existing Valkey Access Control Lists ([ACL](https://valkey.io/topics/acl/)) ensures that your data remains protected without sacrificing performance or adding complexity to your architecture.
 
 Besides the technical capabilities that *valkey-bundle* provides my favorite thing about this new solution is to see the Valkey community working together releasing modules catering to different use cases driven by Valkey users requests in an open forum in the discussions section of the project for example: [Implement JSON and search](https://github.com/orgs/valkey-io/discussions/212), [FEATURE: JSON/ReJSON](https://github.com/orgs/valkey-io/discussions/119), [Modules](https://github.com/orgs/valkey-io/discussions/108), and [FEATURE: Bloom Filters](https://github.com/orgs/valkey-io/discussions/215).
 
@@ -62,11 +65,14 @@ module:name=ldap,ver=16777471,api=1,filters=0,usedby=[],using=[],options=[]
 
 ## *valkey-bundle* Features and CLI Examples
 
-Each module in *valkey-bundle* addresses specific challenges for modern applications with low latency requirements that currently use Valkey and would like to add the functionality of JSON, VSS Search, Bloom filters, and LDAP. In this section, we explore each module currently included in *valkey-bundle* 8.1.1, understand the technical capabilities and constraints by CLI examples.
+Each module in *valkey-bundle* addresses specific challenges for modern applications with low latency requirements that currently use Valkey and would like to add the functionality of JSON, VSS Search, Bloom filters, and LDAP.
+In this section, we explore each module currently included in *valkey-bundle* 8.1.1, understand the technical capabilities and constraints by CLI examples.
 
 ### JSON Document Storage and Querying
 
-[Valkey JSON](https://github.com/valkey-io/valkey-json) brings native [JSON](https://en.wikipedia.org/wiki/JSON) support to your applications, eliminating the need to serialize/deserialize data or maintain complex object-relational mappings. It implements the [RFC7159](https://datatracker.ietf.org/doc/html/rfc7159.html) and [ECMA-404](https://ecma-international.org/publications-and-standards/standards/ecma-404/) JSON standards, providing a foundation for storing and querying structured data. With support for [JSONPath](https://en.wikipedia.org/wiki/JSONPath) queries, you can perform complex query operations on nested data structures without writing custom parsing logic.
+[Valkey JSON](https://github.com/valkey-io/valkey-json) brings native [JSON](https://en.wikipedia.org/wiki/JSON) support to your applications, eliminating the need to serialize/deserialize data or maintain complex object-relational mappings.
+It implements the [RFC7159](https://datatracker.ietf.org/doc/html/rfc7159.html) and [ECMA-404](https://ecma-international.org/publications-and-standards/standards/ecma-404/) JSON standards, providing a foundation for storing and querying structured data.
+With support for [JSONPath](https://en.wikipedia.org/wiki/JSONPath) queries, you can perform complex query operations on nested data structures without writing custom parsing logic.
 
 **Key Capabilities and Constraints:**
 
@@ -118,11 +124,14 @@ Perform *Array* operations by inserting an item to the orders list using [`JSON.
 1) (integer) 3
 ```
 
-[Valkey JSON](https://github.com/valkey-io/valkey-json) version [1.0.0](https://github.com/valkey-io/valkey-json/releases/tag/1.0.0) included in *valkey-bundle* was released on Tuesday April 1st 2025. If you would like to dive deeper see more details in the [Valkey JSON Documentation](https://valkey.io/topics/valkey-json/) and explore the list of [commands](https://valkey.io/commands/#json) included.
+[Valkey JSON](https://github.com/valkey-io/valkey-json) version [1.0.0](https://github.com/valkey-io/valkey-json/releases/tag/1.0.0) included in *valkey-bundle* was released on Tuesday April 1st 2025.
+If you would like to dive deeper see more details in the [Valkey JSON Documentation](https://valkey.io/topics/valkey-json/) and explore the list of [commands](https://valkey.io/commands/#json) included.
 
 ### Efficient Data Filtering with Bloom Filters
 
-[Valkey Bloom](https://github.com/valkey-io/valkey-bloom) implements space-efficient probabilistic data structures that allow membership testing. Use cases are de-duplication, filtering, and avoid one-hit-wonders in caching (data that is accessed exactly once and then never requested again). [Bloom filters](https://en.wikipedia.org/wiki/Bloom_filter) can reduce memory usage by up to 98% compared to the `SET` data structure while maintaining fast lookup times.
+[Valkey Bloom](https://github.com/valkey-io/valkey-bloom) implements space-efficient probabilistic data structures that allow membership testing.
+Use cases are de-duplication, filtering, and avoid one-hit-wonders in caching (data that is accessed exactly once and then never requested again).
+[Bloom filters](https://en.wikipedia.org/wiki/Bloom_filter) can reduce memory usage by up to 98% compared to the `SET` data structure while maintaining fast lookup times.
 
 **Key Capabilities and Constraints**
 
@@ -134,7 +143,8 @@ Perform *Array* operations by inserting an item to the orders list using [`JSON.
     * **Non-scaling filters**: Fixed capacity for better performance.
     * **Scaling filters**: Dynamic growth with configurable expansion rate.
 * **Performance Characteristics**
-    * **Time complexity**: Bloom filter operations take **O(k)** time because you must compute k different hash functions and access k different bit positions in the array for every insert or lookup operation. The time complexity is independent of the number of items stored or the size of the bit array - it only depends on the number of hash functions configured for the filter.
+    * **Time complexity**: Bloom filter operations take **O(k)** time because you must compute k different hash functions and access k different bit positions in the array for every insert or lookup operation.
+      The time complexity is independent of the number of items stored or the size of the bit array - it only depends on the number of hash functions configured for the filter.
 * **Performance Tip:** Start with larger initial capacities to avoid scaling.
 * **Accuracy Control**
     * Configurable false positive rate (default: 0.01 or 1%) a tradeoff between time and space for accuracy.
@@ -188,11 +198,13 @@ Check for multiple items in a single roundtrip using [`BF.MEXISTS`](https://valk
 3) (integer) 0
 ```
 
-[Valkey Bloom](https://github.com/valkey-io/valkey-bloom) version [1.0.0](https://github.com/valkey-io/valkey-bloom/releases/tag/1.0.0) included in *valkey-bundle* was released on Tuesday April 1st 2025. If you would like to learn more details, commands and examples see the [Valkey Bloom Documentation](https://valkey.io/topics/bloomfilters/) and the blog [Introducing Bloom Filters for Valkey](https://valkey.io/blog/introducing-bloom-filters/).
+[Valkey Bloom](https://github.com/valkey-io/valkey-bloom) version [1.0.0](https://github.com/valkey-io/valkey-bloom/releases/tag/1.0.0) included in *valkey-bundle* was released on Tuesday April 1st 2025.
+If you would like to learn more details, commands and examples see the [Valkey Bloom Documentation](https://valkey.io/topics/bloomfilters/) and the blog [Introducing Bloom Filters for Valkey](https://valkey.io/blog/introducing-bloom-filters/).
 
 ### High-Performance Vector Similarity Search
 
-[Valkey Search](https://github.com/valkey-io/valkey-search) provides your application with high performance vector similarity search capabilities, essential for modern AI-driven applications. It delivers single digit millisecond latency at 99% recall even with billions of vectors through optimized implementations of Approximate Nearest Neighbor ([ANN](https://en.wikipedia.org/wiki/Nearest_neighbor_search#Approximation_methods)) search with Hierarchical navigable small world ([HNSW](https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world)) and exact matching using K-Nearest Neighbors ([KNN](https://en.wikipedia.org/wiki/Nearest_neighbor_search#Approximation_methods)) algorithms.
+[Valkey Search](https://github.com/valkey-io/valkey-search) provides your application with high performance vector similarity search capabilities, essential for modern AI-driven applications.
+It delivers single digit millisecond latency at 99% recall even with billions of vectors through optimized implementations of Approximate Nearest Neighbor ([ANN](https://en.wikipedia.org/wiki/Nearest_neighbor_search#Approximation_methods)) search with Hierarchical navigable small world ([HNSW](https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world)) and exact matching using K-Nearest Neighbors ([KNN](https://en.wikipedia.org/wiki/Nearest_neighbor_search#Approximation_methods)) algorithms.
 
 **Key Capabilities and Constraints**
 
@@ -244,11 +256,14 @@ Perform Hybrid query combining vector similarity with filters using [`FT.SEARCH`
     PARAMS 2 query_vector "$encoded_vector"
 ```
 
-[Valkey Search](https://github.com/valkey-io/valkey-search) version [1.0.1](https://github.com/valkey-io/valkey-search/releases/tag/1.0.1) included in *valkey-bundle* was released on Wednesday June 11th 2025. If you would like to learn more about the capabilities and opportunities this module provides see the [Valkey Search Documentation](https://valkey.io/topics/search/).
+[Valkey Search](https://github.com/valkey-io/valkey-search) version [1.0.1](https://github.com/valkey-io/valkey-search/releases/tag/1.0.1) included in *valkey-bundle* was released on Wednesday June 11th 2025.
+If you would like to learn more about the capabilities and opportunities this module provides see the [Valkey Search Documentation](https://valkey.io/topics/search/).
 
 ### Enhanced Security with existing Mechanisms with LDAP
 
-[Valkey LDAP](https://github.com/valkey-io/valkey-ldap) integrates with your existing identity management infrastructure, providing robust authentication without requiring additional user management systems. It supports both simple *bind* and *search+bind* modes, making it compatible with various LDAP directory structures. This flexibility ensures that you can maintain enterprise security standards while leveraging the power of *valkey-bundle*.
+[Valkey LDAP](https://github.com/valkey-io/valkey-ldap) integrates with your existing identity management infrastructure, providing robust authentication without requiring additional user management systems.
+It supports both simple *bind* and *search+bind* modes, making it compatible with various LDAP directory structures.
+This flexibility ensures that you can maintain enterprise security standards while leveraging the power of *valkey-bundle*.
 
 **Key Features**
 
@@ -315,11 +330,13 @@ OK
 OK
 ```
 
-[Valkey LDAP](https://github.com/valkey-io/valkey-ldap) version [1.0.0](https://github.com/valkey-io/valkey-ldap/releases/tag/1.0.0) included in *valkey-bundle* was released on Sunday June 13th 2025. If you would like to learn more details about the capabilities read the [LDAP Authentication Documentation](https://valkey.io/topics/ldap/).
+[Valkey LDAP](https://github.com/valkey-io/valkey-ldap) version [1.0.0](https://github.com/valkey-io/valkey-ldap/releases/tag/1.0.0) included in *valkey-bundle* was released on Sunday June 13th 2025.
+If you would like to learn more details about the capabilities read the [LDAP Authentication Documentation](https://valkey.io/topics/ldap/).
 
 ## Getting Ready for Production Deployment
 
-Deploying *valkey-bundle* in production requires careful consideration of persistence, configuration, monitoring, and security. These foundational elements ensure your application maintains data integrity, performs optimally, and scales reliably under production workloads.
+Deploying *valkey-bundle* in production requires careful consideration of persistence, configuration, monitoring, and security.
+These foundational elements ensure your application maintains data integrity, performs optimally, and scales reliably under production workloads.
 
 For example:
 
@@ -331,7 +348,8 @@ $ docker run --name my-valkey-bundle \
 
 ### Custom Configuration
 
-A well-structured configuration file is essential for production deployments as it provides centralized control over all module settings, security parameters, and performance tuning options. The configuration below demonstrates a production-ready setup that balances performance, security, and resource utilization across all *valkey-bundle* modules.
+A well-structured configuration file is essential for production deployments as it provides centralized control over all module settings, security parameters, and performance tuning options.
+The configuration below demonstrates a production-ready setup that balances performance, security, and resource utilization across all *valkey-bundle* modules.
 
 This sample configuration file includes optimized settings for:
 
@@ -433,13 +451,17 @@ $ docker run -v /valkey/my-valkey-bundle.conf:/usr/local/etc/valkey \
 
 ## Real-World Example: Personalized Ad Platform
 
-Consider a typical scenario: you're building a recommendation engine for an ad platform that needs to process JSON data, perform similarity searches, and efficiently track user interactions. Traditionally, this would require integrating and maintaining multiple services, each with its own configuration, deployment, and scaling considerations. With *valkey-bundle*, these capabilities are available out-of-the-box, all through a unified interface.
+Consider a typical scenario: you're building a recommendation engine for an ad platform that needs to process JSON data, perform similarity searches, and efficiently track user interactions.
+Traditionally, this would require integrating and maintaining multiple services, each with its own configuration, deployment, and scaling considerations.
+With *valkey-bundle*, these capabilities are available out-of-the-box, all through a unified interface.
 
 Let's explore how we would go about creating a system that could handle complex user profiles, deliver personalized recommendations, prevent ad fatigue, and maintain enterprise grade security.
 
 ### Managing Rich User Profiles with Valkey JSON
 
-First, we needed a flexible way to store user profiles. Valkey JSON proved perfect for this with its native JSON support. Here's what our sample user profile might look like:
+First, we needed a flexible way to store user profiles.
+Valkey JSON proved perfect for this with its native JSON support.
+Here's what our sample user profile might look like:
 
 ```json
 {
@@ -472,7 +494,9 @@ Update user preferences by adding the automotive category.
 
 ### Smart Recommendations with Vector Search
 
-Here's where things get interesting. We use Valkey Search to implement vector similarity matching for product recommendations. Each product and user preference is represented as a high-dimensional vector, allowing us to find similar items quickly.
+Here's where things get interesting.
+We use Valkey Search to implement vector similarity matching for product recommendations.
+Each product and user preference is represented as a high-dimensional vector, allowing us to find similar items quickly.
 
 Create a vector similarity index.
 
@@ -488,7 +512,8 @@ Create a vector similarity index.
 OK
 ```
 
-This setup allows us to find similar products while applying business rules like category filters and price ranges. The HNSW algorithm ensures we get results in milliseconds, even with millions of products.
+This setup allows us to find similar products while applying business rules like category filters and price ranges.
+The HNSW algorithm ensures we get results in milliseconds, even with millions of products.
 
 Here's how we can fetch similar products based on user preferences:
 
@@ -508,7 +533,9 @@ This query combines vector similarity search with category filtering, ensuring r
 
 ### Preventing Ad Fatigue with Bloom Filters
 
-Nobody likes seeing the same ad repeatedly. We use Valkey Bloom to efficiently track which user each ad has been shown. The beauty of Bloom filters is their space efficiency, we can track millions of impressions using minimal memory.
+Nobody likes seeing the same ad repeatedly.
+We use Valkey Bloom to efficiently track which user each ad has been shown.
+The beauty of Bloom filters is their space efficiency, we can track millions of impressions using minimal memory.
 
 Track ad impressions by the Ad Id
 ```txt
@@ -535,7 +562,8 @@ With a false positive rate of just 1%, we maintain accuracy while using about 93
 
 ### Securing It All with LDAP Authentication
 
-Our Ad Platform needs to support multiple teams with different access levels - from account managers and content creators to data analysts and administrators. Valkey LDAP allows us to leverage existing corporate directories while implementing fine-grained access control.
+Our Ad Platform needs to support multiple teams with different access levels - from account managers and content creators to data analysts and administrators.
+Valkey LDAP allows us to leverage existing corporate directories while implementing fine-grained access control.
 
 #### Directory Structure and Role Mapping
 
@@ -603,9 +631,11 @@ OK
 
 ## Conclusion
 
-*valkey-bundle* enables modern application development of latency-sensitive and high-throughput workloads by combining essential tools in a single, maintainable container. Whether you're building a startup MVP or scaling enterprise applications, *valkey-bundle* provides the foundation for efficient, reliable, and maintainable systems.
+*valkey-bundle* enables modern application development of latency-sensitive and high-throughput workloads by combining essential tools in a single, maintainable container.
+Whether you're building a startup MVP or scaling enterprise applications, *valkey-bundle* provides the foundation for efficient, reliable, and maintainable systems.
 
-Ready to get started? Here's how you can begin using *valkey-bundle* today:
+Ready to get started?
+Here's how you can begin using *valkey-bundle* today:
 
 **Quick Start:**
 

@@ -12,7 +12,9 @@ featured_image = "/blog/atomic-slot-migration-acl-requirements/images/hero.png"
 +++
 
 
-Valkey 9.0 introduced Atomic Slot Migration (ASM), a new resharding mechanism that replaces the traditional key-by-key migration process with a replication-inspired approach. Instead of copying individual keys using [`MIGRATE`](https://valkey.io/commands/migrate/), the source node establishes a dedicated connection to the target node and streams the contents of the migrating hash slots, followed by incremental updates until both nodes are synchronized. Once synchronization completes, ownership of the slot is transferred atomically.
+Valkey 9.0 introduced Atomic Slot Migration (ASM), a new resharding mechanism that replaces the traditional key-by-key migration process with a replication-inspired approach.
+Instead of copying individual keys using [`MIGRATE`](https://valkey.io/commands/migrate/), the source node establishes a dedicated connection to the target node and streams the contents of the migrating hash slots, followed by incremental updates until both nodes are synchronized.
+Once synchronization completes, ownership of the slot is transferred atomically.
 
 Since ASM internally reuses much of the replication infrastructure, it is natural to assume that it can reuse the same ACL permissions as a replica (which includes permission to execute the command [`CLUSTER SYNCSLOTS`](https://valkey.io/commands/cluster-syncslots/) also introduced in Valkey 9.0):
 
@@ -72,7 +74,8 @@ This raises the question:
 
 ## Why does ASM require write access to Valkey?
 
-To understand this issue, you need to know what the difference is between ASM and a normal replication process. Specifically, about where the ASM and replication requests originate from.
+To understand this issue, you need to know what the difference is between ASM and a normal replication process.
+Specifically, about where the ASM and replication requests originate from.
 
 ### How the (normal) replication process works
 
@@ -84,7 +87,8 @@ REPLCONF
 PSYNC
 ```
 
-Once the primary accepts the request, it begins streaming an RDB snapshot followed by incremental replication data. In the source code (specifically, function `replicationCreatePrimaryClientWithHandler`), you can see that the user associated with this link is NULL:
+Once the primary accepts the request, it begins streaming an RDB snapshot followed by incremental replication data.
+In the source code (specifically, function `replicationCreatePrimaryClientWithHandler`), you can see that the user associated with this link is NULL:
 
 ```c
 void replicationCreatePrimaryClientWithHandler(connection *conn, int dbid, ConnectionCallbackFunc handler) {
@@ -98,7 +102,8 @@ void replicationCreatePrimaryClientWithHandler(connection *conn, int dbid, Conne
 }
 ```
 
-As noted in the comment above, when no user is associated with a connection, it is treated as a superuser client and can do everything. You can also verify this client's capability by looking at the function `ACLCheckAllUserCommandPerm`:
+As noted in the comment above, when no user is associated with a connection, it is treated as a superuser client and can do everything.
+You can also verify this client's capability by looking at the function `ACLCheckAllUserCommandPerm`:
 
 ```c
 /* Lower level API that checks if a specified user is able to execute a given command.
@@ -115,7 +120,8 @@ int ACLCheckAllUserCommandPerm(user *u, struct serverCommand*cmd, robj **argv, i
 }
 ```
 
-So, the replication user only needs permission to keep the connection alive ([`PING`](https://valkey.io/commands/ping)) and fetch the data from the primary ([`PSYNC`](https://valkey.io/commands/psync), [`REPLCONF`](https://valkey.io/commands/replconf)). Those data are then applied to the replica as a superuser; thus, the replication user does not need any write permissions.
+So, the replication user only needs permission to keep the connection alive ([`PING`](https://valkey.io/commands/ping)) and fetch the data from the primary ([`PSYNC`](https://valkey.io/commands/psync), [`REPLCONF`](https://valkey.io/commands/replconf)).
+Those data are then applied to the replica as a superuser; thus, the replication user does not need any write permissions.
 
 ### How ASM connection works
 
@@ -173,7 +179,8 @@ By printing the argument of `processCommand`, you can see what is being sent fro
 $16 = (sds) 0xffff9ebf6005 "*3\r\n$3\r\nSET\r\n$5\r\nhello\r\n$5\r\nworld\r\n*3\r\n$7\r\nCLUSTER\r\n$9\r\nSYNCSLOTS\r\n$12\r\nSNAPSHOT-EOF\r\n"
 ```
 
-So the target node is asked to process `SET hello world` and `CLUSTER SYNCSLOTS SNAPSHOT-EOF` (You can read more about how to understand the RESP format in [Valkey Serialization Protocol Specification](https://valkey.io/topics/protocol/)). And these commands are being sent by the replication user instead of the internal superuser like in the replication process:
+So the target node is asked to process `SET hello world` and `CLUSTER SYNCSLOTS SNAPSHOT-EOF` (You can read more about how to understand the RESP format in [Valkey Serialization Protocol Specification](https://valkey.io/topics/protocol/)).
+And these commands are being sent by the replication user instead of the internal superuser like in the replication process:
 
 ```c
 (gdb) p *c->user
@@ -187,13 +194,19 @@ $20 = {
 ```
 ### Why doesn't ASM use the superuser?
 
-One might naturally expect ASM to simply operate with superuser privileges. However, there is no technical mechanism to differentiate a legitimate ASM link from any arbitrary connection that has been granted permission to execute `CLUSTER SYNCSLOTS`. To give ASM superuser access under this constraint, the `CLUSTER SYNCSLOTS` command itself would have to implicitly escalate the connection's privileges.
+One might naturally expect ASM to simply operate with superuser privileges.
+However, there is no technical mechanism to differentiate a legitimate ASM link from any arbitrary connection that has been granted permission to execute `CLUSTER SYNCSLOTS`.
+To give ASM superuser access under this constraint, the `CLUSTER SYNCSLOTS` command itself would have to implicitly escalate the connection's privileges.
 
-Hidden privilege escalations like this are a common attack vector in database systems, where a simple misconfiguration can lead to a full database compromise. While it requires more upfront configuration, utilizing a dedicated replication user produces a significantly more secure feature. This design adheres to the **Principle of Least Privilege** by ensuring entities only operate with the minimum permissions necessary to function, rather than implicitly upgrading a client's authority.
+Hidden privilege escalations like this are a common attack vector in database systems, where a simple misconfiguration can lead to a full database compromise.
+While it requires more upfront configuration, utilizing a dedicated replication user produces a significantly more secure feature.
+This design adheres to the **Principle of Least Privilege** by ensuring entities only operate with the minimum permissions necessary to function, rather than implicitly upgrading a client's authority.
 
 ## So what permissions does ASM actually need?
 
-Since ASM sends data as any ordinary client, it needs the permission to do that. It will also need to be granted permission for [`SELECT`](https://valkey.io/commands/select), as starting with version 9.0, Valkey cluster supports multiple databases. Also, as the `@write` category also includes destructive commands like [`FLUSHDB`](https://valkey.io/commands/flushdb) and [`FLUSHALL`](https://valkey.io/commands/flushall), you need to exclude them ([`DEL`](https://valkey.io/commands/del) and [`UNLINK`](https://valkey.io/commands/unlink) are not excluded because they can still appear in AOF file):
+Since ASM sends data as any ordinary client, it needs the permission to do that.
+It will also need to be granted permission for [`SELECT`](https://valkey.io/commands/select), as starting with version 9.0, Valkey cluster supports multiple databases.
+Also, as the `@write` category also includes destructive commands like [`FLUSHDB`](https://valkey.io/commands/flushdb) and [`FLUSHALL`](https://valkey.io/commands/flushall), you need to exclude them ([`DEL`](https://valkey.io/commands/del) and [`UNLINK`](https://valkey.io/commands/unlink) are not excluded because they can still appear in AOF file):
 
 ```
 +@write ~* -@dangerous +select -flushall -flushdb -restore -restore-asking
@@ -205,12 +218,15 @@ So the replication user (specified by the config parameter `primaryuser`) will n
 +@write ~* -@dangerous +ping +select +psync +replconf +cluster|syncslots -flushall -flushdb -restore -restore-asking
 ```
 
-Note that the order of ACL rules matters. For example, `PSYNC` is a dangerous command, so the ACL rules `+psync -@dangerous` will prevent the user from running `PSYNC`, while `-@dangerous +psync` will forbid the user from running any dangerous commands except `PSYNC`.
+Note that the order of ACL rules matters.
+For example, `PSYNC` is a dangerous command, so the ACL rules `+psync -@dangerous` will prevent the user from running `PSYNC`, while `-@dangerous +psync` will forbid the user from running any dangerous commands except `PSYNC`.
 
 ## Conclusion
 
-Although ASM reuses Valkey’s replication infrastructure, its ACL requirements differ from normal replication because migrated commands are executed on the target as the authenticated `primaryuser`, rather than an internal super-user client. This means migrating populated slots requires write access in addition to the usual replication permissions.
+Although ASM reuses Valkey’s replication infrastructure, its ACL requirements differ from normal replication because migrated commands are executed on the target as the authenticated `primaryuser`, rather than an internal super-user client.
+This means migrating populated slots requires write access in addition to the usual replication permissions.
 
 For ASM to work correctly, the replication user therefore needs `+@write ~* -@dangerous +ping +select +psync +replconf +cluster|syncslots -flushall -flushdb -restore -restore-asking`.
 
-Have thoughts on how `CLUSTER MIGRATESLOTS` should authenticate across shards? Join the discussion in [Issue 2392 in Valkey GitHub repository](https://github.com/valkey-io/valkey/issues/2392).
+Have thoughts on how `CLUSTER MIGRATESLOTS` should authenticate across shards?
+Join the discussion in [Issue 2392 in Valkey GitHub repository](https://github.com/valkey-io/valkey/issues/2392).

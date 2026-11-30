@@ -8,7 +8,8 @@ blog_type = ["Announcements"]
 +++
 
 Valkey is moving fast and the easiest way to stay ahead is to [subscribe](/blog/valkey-newsletter-new/#email-signup) to the official Valkey newsletter.
-From new releases and roadmap milestones to community highlights and upcoming events, our newsletter is your single source of truth for everything happening across the Valkey ecosystem. No digging, no second-guessing — just the updates that matter, delivered straight to you.
+From new releases and roadmap milestones to community highlights and upcoming events, our newsletter is your single source of truth for everything happening across the Valkey ecosystem.
+No digging, no second-guessing — just the updates that matter, delivered straight to you.
 
 When you subscribe, you’ll get:
 * Breaking updates on new releases, features, and project announcements.
@@ -21,4 +22,5 @@ If you care about Valkey — or rely on it — this is how you stay in the loop.
 👉 [Subscribe](/blog/valkey-newsletter-new/#email-signup) now and stay connected.
 Subscription is open to everyone, so invite a teammate, a collaborator, or any open source enthusiast who doesn’t want to miss what’s coming next.
 
-Valkey is growing! Make sure you’re part of the conversation.
+Valkey is growing!
+Make sure you’re part of the conversation.

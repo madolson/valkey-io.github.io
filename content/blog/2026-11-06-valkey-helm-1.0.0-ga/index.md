@@ -113,7 +113,8 @@ You can join the work through:
 - **GitHub:** issues, pull requests, and discussions in the [`valkey-helm`](https://github.com/valkey-io/valkey-helm) repository.
 - **Slack:** the [#valkey-helm](https://valkey-oss-developer.slack.com/archives/C09JZ6N2AAV) channel in the Valkey OSS developer workspace, for questions and feedback.
 - **Contributing guide:** the chart has its own [`CONTRIBUTING.md`](https://github.com/valkey-io/valkey-helm/blob/main/valkey/CONTRIBUTING.md) that explains how to propose and test changes.
-- **Weekly call:** the Valkey Operator & Helm Tech Call, every Thursday at 14:00 UTC, where contributors discuss the Valkey Helm chart and the Valkey operator. [Join the call](https://zoom-lfx.platform.linuxfoundation.org/meeting/99658320446?password=2eae4006-633e-4fed-aa93-631ab2101421).
+- **Weekly call:** the Valkey Operator & Helm Tech Call, every Thursday at 14:00 UTC, where contributors discuss the Valkey Helm chart and the Valkey operator.
+  [Join the call](https://zoom-lfx.platform.linuxfoundation.org/meeting/99658320446?password=2eae4006-633e-4fed-aa93-631ab2101421).
 
 The chart is released under the [BSD 3-Clause license](https://github.com/valkey-io/valkey-helm/blob/main/LICENSE).
 
@@ -127,9 +128,11 @@ These contributions shaped 1.0.0 directly:
 - [Silvio Gissi](https://github.com/sgissi) prepared the chart for 1.0.0, including the breaking-change cleanup, graceful Sentinel failover without lost writes, and safer HAProxy routing ([#272](https://github.com/valkey-io/valkey-helm/pull/272)), plus Sentinel scheduling and PodDisruptionBudgets ([#270](https://github.com/valkey-io/valkey-helm/pull/270)).
 - [Ishan Jain](https://github.com/Bloodraven21) wrote the contributing guide ([#186](https://github.com/valkey-io/valkey-helm/pull/186)) and kept Valkey versions current.
 - [somaz](https://github.com/somaz94) made the health probes configurable ([#217](https://github.com/valkey-io/valkey-helm/pull/217)).
-- [Pierre Gindraud](https://github.com/Turgon37) improved the metrics exporter and logging. They fixed the exporter’s TLS setup ([#262](https://github.com/valkey-io/valkey-helm/pull/262)) and corrected log level ([#267](https://github.com/valkey-io/valkey-helm/pull/267)).
+- [Pierre Gindraud](https://github.com/Turgon37) improved the metrics exporter and logging.
+  They fixed the exporter’s TLS setup ([#262](https://github.com/valkey-io/valkey-helm/pull/262)) and corrected log level ([#267](https://github.com/valkey-io/valkey-helm/pull/267)).
 - [Rushabh Shah](https://github.com/Iamrushabhshahh) reviewed 1.0.0-RC1, leading to the hardened authentication ahead of 1.0 ([#277](https://github.com/valkey-io/valkey-helm/pull/277) and [#285](https://github.com/valkey-io/valkey-helm/pull/285)).
-- [Joe Heyburn](https://github.com/jdheyburn), [Kyle J. Davis](https://github.com/stockholmux), and [Ishan Jain](https://github.com/Bloodraven21); organized and led the weekly Helm chart call and set the direction for each of the project’s charts. They also reviewed the 1.0 changes and gave feedback along the way.
+- [Joe Heyburn](https://github.com/jdheyburn), [Kyle J. Davis](https://github.com/stockholmux), and [Ishan Jain](https://github.com/Bloodraven21); organized and led the weekly Helm chart call and set the direction for each of the project’s charts.
+  They also reviewed the 1.0 changes and gave feedback along the way.
 
 Thank you as well to everyone who opened an issue, reviewed a pull request, or told us how the chart behaved in your environment.
 
