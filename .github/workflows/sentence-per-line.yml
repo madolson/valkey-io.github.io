@@ -24,3 +24,4 @@ jobs:
         with:
           paths: content/blog
           scope: changed-files
+          annotation-level: error
