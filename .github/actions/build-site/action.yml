@@ -1,8 +1,7 @@
 name: Build the website
 description: >
-  Builds a checkout of this repository into <path>/public, with its topics and
-  commands from valkey-doc and the command metadata from valkey and the modules, checked out
-  next to it in the workspace.
+  Builds a checkout of this repository into <path>/public, with the commands and topics of
+  the repos in build/doc-sources.toml, checked out next to it in the workspace.
 
 inputs:
   path:
@@ -18,57 +17,17 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Checkout valkey
+    # Clones the repos in build/doc-sources.toml next to the website checkout.
+    - name: Checkout the doc sources
       if: inputs.checkout-content == 'true'
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      with:
-        repository: valkey-io/valkey
-        path: valkey
-
-    - name: Checkout valkey-bloom
-      if: inputs.checkout-content == 'true'
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      with:
-        repository: valkey-io/valkey-bloom
-        path: valkey-bloom
-
-    - name: Checkout valkey-doc
-      if: inputs.checkout-content == 'true'
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      with:
-        repository: valkey-io/valkey-doc
-        path: valkey-doc
-
-    - name: Checkout valkey-json
-      if: inputs.checkout-content == 'true'
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      with:
-        repository: valkey-io/valkey-json
-        path: valkey-json
-
-    - name: Checkout valkey-search
-      if: inputs.checkout-content == 'true'
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      with:
-        repository: valkey-io/valkey-search
-        path: valkey-search
-
-    - name: Checkout valkey-large-object
-      if: inputs.checkout-content == 'true'
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      with:
-        repository: valkey-io/valkey-large-object
-        path: valkey-large-object
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      run: ./build/checkout-doc-sources.sh ..
 
     - name: Init commands and topics
       shell: bash
       working-directory: ${{ inputs.path }}
-      run: |
-        ./build/init-topics.sh ../valkey-doc/topics
-        ./build/init-commands.sh ../valkey-doc/commands \
-          ../valkey/src/commands ../valkey-bloom/src/commands \
-          ../valkey-json/src/commands ../valkey-search/src/commands \
-          ../valkey-large-object/src/commands
+      run: ./build/init-docs.sh ..
 
     - name: Build only
       uses: shalzz/zola-deploy-action@1be083648a1db2853ce4970e381740c0e2fd06de # v0.23.6

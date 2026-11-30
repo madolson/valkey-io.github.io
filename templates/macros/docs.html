@@ -26,7 +26,9 @@
 {{ parts[2:] | join(sep="---") | safe }}
 {% endcomponent extract_markdown %}
 
-{% component fix_links_docs(content) %}
+{# repo_url: links from docs/commands/ or docs/topics/ to elsewhere in the
+   page's repo (../../COMPATIBILITY.md) go to that file on GitHub. #}
+{% component fix_links_docs(content, repo_url="") %}{% if repo_url %}{% set content = content | regex_replace(pattern="\\]\\(\\.\\./\\.\\./(?P<path>[^)]*)\\)", rep="](" ~ repo_url ~ "$path)") %}{% endif %}
 {{ content 
         | regex_replace(pattern="\\]\\(#(?P<hash>.*?\\))", rep="](--$hash")
         | regex_replace(pattern="\\]\\((?P<url>httpsd?:\\/\\/.*?\\))", rep="](-$url")

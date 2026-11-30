@@ -6,11 +6,7 @@
 
 {% set command_description = load_data(path=config.extra.command_description_path ~ page.slug ~ ".md", required= false) %}
 {% set command_sources = [
-    load_data(path= config.extra.command_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_bloom_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_json_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_search_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_large_object_json_path ~ page.slug ~ ".json", required= false)
+    load_data(path= config.extra.command_json_path ~ page.slug ~ ".json", required= false)
 ] %}
 
 {% set command_data = [s for s in command_sources if s] | first %}
@@ -165,7 +161,7 @@
 
 
 {% if command_description %}
-{%- set command_description_with_fixed_links %}{{< fix_links_command content={command_description} />}}{% endset -%}
+{%- set command_description_with_fixed_links %}{{< fix_links_command content={command_description} repo_url={"https://github.com/" ~ page.extra.source_repository ~ "/blob/" ~ page.extra.source_branch ~ "/"} />}}{% endset -%}
 {%- set command_description_html %}{{ command_description_with_fixed_links | markdown | safe }}{% endset -%}
 
 {{< heading_links content={command_description_html} />}}
@@ -226,10 +222,10 @@ Instead of using <code>{{ command_title }}</code> use <div class="replaced-by">{
 </table>
 {% endif %}
 
-{# Every command page, module commands included, is built from a description in valkey-doc (see build/init-commands.sh). #}
+{# The stub's front matter says where the description comes from (see build/init-docs.sh). #}
 <div class="edit_box">
     See an error?
-    <a href="https://github.com/valkey-io/valkey-doc/edit/main/commands/{{ page.slug }}.md">Update this Page on GitHub!</a>
+    <a href="https://github.com/{{ page.extra.source_repository }}/edit/{{ page.extra.source_branch }}/{{ page.extra.source_path }}">Update this Page on GitHub!</a>
 </div>
 {% endblock main_content %}
 
