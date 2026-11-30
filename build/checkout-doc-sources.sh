@@ -1,15 +1,14 @@
 #!/bin/bash
 # See README for usage.
-# Clones every repo in build/doc-sources.csv into the directory given as the
+# Clones every repo in build/doc-sources.toml into the directory given as the
 # first argument (default: the parent directory of this repo). Repos that are
 # already there are left alone.
 set -e
 
-registry="$(cd "$(dirname "$0")" && pwd)/doc-sources.csv"
+registry=$(python3 "$(dirname "$0")/doc-sources.py")
 cd "${1:-$(dirname "$0")/../..}"
 
-tail -n +2 "$registry" | while IFS=, read -r name repository branch path role; do
-    [ -n "$name" ] || continue
+while IFS=$'\t' read -r name repository branch path role; do
     if [ -e "$path" ]; then
         echo "$name: $path exists, skipped"
         continue
@@ -21,4 +20,4 @@ tail -n +2 "$registry" | while IFS=, read -r name repository branch path role; d
         git -C "$path" fetch --quiet --depth 1 origin '+refs/tags/*:refs/tags/*'
     fi
     echo "$name: cloned $repository $branch into $path"
-done
+done <<< "$registry"

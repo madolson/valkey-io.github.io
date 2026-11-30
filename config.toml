@@ -31,7 +31,7 @@ command_json_path = "../build-command-json/"
 doc_topic_path = "../build-topics/"
 
 # The repos the docs come from (see README).
-doc_sources_path = "../build/doc-sources.csv"
+doc_sources_path = "../build/doc-sources.toml"
 
 # Documentation menu, gathered by build/init-docs.sh. The core menu is the
 # core repo's nav.yml. The other repos can provide a menu file that is merged

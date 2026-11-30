@@ -1,7 +1,7 @@
 name: Build the website
 description: >
   Builds a checkout of this repository into <path>/public, with the commands and topics of
-  the repos in build/doc-sources.csv, checked out next to it in the workspace.
+  the repos in build/doc-sources.toml, checked out next to it in the workspace.
 
 inputs:
   path:
@@ -17,7 +17,7 @@ inputs:
 runs:
   using: composite
   steps:
-    # Clones the repos in build/doc-sources.csv next to the website checkout.
+    # Clones the repos in build/doc-sources.toml next to the website checkout.
     - name: Checkout the doc sources
       if: inputs.checkout-content == 'true'
       shell: bash

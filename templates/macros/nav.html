@@ -5,7 +5,7 @@
     The core menu defines the sections. A source's menu file can add topics to
     a core section ("section: <id>") or add a new section ("id: ..."),
     optionally placed after a core section ("after: <id>"). The files are
-    merged in the order of the doc sources (build/doc-sources.csv).
+    merged in the order of the doc sources (build/doc-sources.toml).
 
     The menu is lenient: it leaves out what doesn't fit instead of failing the
     build. Topics that don't exist, entries for unknown sections, and
@@ -36,8 +36,8 @@
     {#- Menu files of other sources that exist. Entries that refer to unknown sections are
         never matched below, so they're left out. -#}
     {%- set sources = [] -%}
-    {%- set doc_sources = load_data(path=extra.doc_sources_path, format="csv") -%}
-    {%- for name in [r[0] for r in doc_sources.records if r[4] not in ["core", "fallback"]] -%}
+    {%- set doc_sources = load_data(path=extra.doc_sources_path, format="toml") -%}
+    {%- for name in [s.name for s in doc_sources.source if s.role not in ["core", "fallback"]] -%}
         {%- set entries = load_data(path=extra.nav_sources_path ~ name ~ ".yml", format="yaml", required=false) -%}
         {%- if entries -%}
             {%- set_global sources = [...sources, {"name": name, "entries": entries}] -%}
@@ -264,11 +264,11 @@
 {% endcomponent nav_pager %}
 
 {#- The label shown next to a doc source's menu entries: "module" for the
-    repos with the role "module" in build/doc-sources.csv, otherwise none. -#}
+    repos with the role "module" in build/doc-sources.toml, otherwise none. -#}
 {% component nav_badge(source, extra) %}
-{%- set doc_sources = load_data(path=extra.doc_sources_path, format="csv") -%}
-{%- for r in doc_sources.records -%}
-    {%- if r[0] == source and r[4] == "module" -%}module{%- endif -%}
+{%- set doc_sources = load_data(path=extra.doc_sources_path, format="toml") -%}
+{%- for s in doc_sources.source -%}
+    {%- if s.name == source and s.role == "module" -%}module{%- endif -%}
 {%- endfor -%}
 {% endcomponent nav_badge %}
 

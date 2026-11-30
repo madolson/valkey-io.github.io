@@ -47,7 +47,7 @@ The command and topic pages live next to the code: valkey's in [`valkey-io/valke
 [`valkey-io/valkey-doc`](https://github.com/valkey-io/valkey-doc) is the fallback for pages that haven't moved yet, and still holds `modules.json`.
 The clients and integrations pages (`/clients/`, `/integrations/`) are built from `_data/libraries/` in this repo, so they need no other repo.
 
-To build the site with the docs, check out the repos listed in `build/doc-sources.csv` next to this repo, then gather their docs:
+To build the site with the docs, check out the repos listed in `build/doc-sources.toml` next to this repo, then gather their docs (the scripts need Python 3.11 or later to read the TOML file):
 
 ```shell
 # Clones the repos that aren't there yet (shallow, so it's quick).
@@ -63,7 +63,7 @@ The script uses [jq](https://jqlang.org/), if installed, to store each command's
 
 ### Where the docs come from
 
-Each repo in `build/doc-sources.csv` can provide:
+Each repo in `build/doc-sources.toml` can provide:
 
 | File | Page |
 |---|---|
@@ -76,18 +76,22 @@ Each repo in `build/doc-sources.csv` can provide:
 The fallback repo (valkey-doc) has the same files without the `docs/` prefix, its menu files in `nav.yml` and `modules-nav/<repo>.yml`.
 A code repo's file wins over the fallback's copy with the same name.
 If two code repos provide the same command, topic, image or command JSON, `init-docs.sh` lists both paths and fails, so a URL can't silently change source.
-The menu merges the core repo's `nav.yml` with the other repos' menu files, in the order of `build/doc-sources.csv`.
+The menu merges the core repo's `nav.yml` with the other repos' menu files, in the order of `build/doc-sources.toml`.
 
 `/topics/modules-api-ref/` is generated from valkey's `src/module.c` with `utils/generate-module-api-doc.rb`, which needs Ruby 2.3 or later and valkey's release tags (`checkout-doc-sources.sh` fetches them).
 Without Ruby, the fallback's copy is used if it has one.
 
 ### Adding a repo
 
-Add a row to `build/doc-sources.csv`; nothing else in this repo needs to change.
+Add a `[[source]]` table to `build/doc-sources.toml`; nothing else in this repo needs to change.
 
-```csv
-name,repository,branch,path,role
-valkey-bloom,valkey-io/valkey-bloom,unstable,valkey-bloom,module
+```toml
+[[source]]
+name = "valkey-bloom"
+repository = "valkey-io/valkey-bloom"
+branch = "unstable"
+path = "valkey-bloom"
+role = "module"
 ```
 
 - `name`: the repo's name in the menu data and the stub comments, and the name of its fallback menu file (`modules-nav/<name>.yml`).

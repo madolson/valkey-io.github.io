@@ -1,7 +1,7 @@
 #!/bin/bash
 # See README for usage.
 # Gathers the command and topic docs from the repos listed in
-# build/doc-sources.csv, checked out under the directory given as the first
+# build/doc-sources.toml, checked out under the directory given as the first
 # argument (default: the parent directory of this repo), and creates the stub
 # files that tell Zola to build a page for each command and topic.
 
@@ -32,12 +32,13 @@ if [ -e "content/docs/topics" ]; then
     exit 1
 fi
 
-# The registry: one row per repo, in menu order. Arrays rather than an
+# The registry: one line per repo, in menu order. doc-sources.py checks that
+# there is exactly one core and one fallback repo. Arrays rather than an
 # associative array, for the bash 3.2 that ships with macOS.
+registry=$(python3 build/doc-sources.py) || exit 1
 names=(); repositories=(); branches=(); paths=()
 core=""; fallback=""
-while IFS=, read -r name repository branch path role; do
-    [ -n "$name" ] || continue
+while IFS=$'\t' read -r name repository branch path role; do
     i=${#names[@]}
     names[i]=$name; repositories[i]=$repository; branches[i]=$branch; paths[i]=$path
     case "$role" in
@@ -48,11 +49,7 @@ while IFS=, read -r name repository branch path role; do
         echo "$name must be checked out at $sources/$path (see build/checkout-doc-sources.sh)"
         exit 1
     fi
-done < <(tail -n +2 build/doc-sources.csv)
-if [ -z "$core" ] || [ -z "$fallback" ]; then
-    echo "build/doc-sources.csv needs one repo with the role 'core' and one with the role 'fallback'"
-    exit 1
-fi
+done <<< "$registry"
 
 duplicates=0
 
