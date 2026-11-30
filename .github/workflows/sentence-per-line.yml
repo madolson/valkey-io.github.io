@@ -18,10 +18,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      # Most existing posts have multi-sentence lines, so check only the lines a PR touches, and warn.
+      # Only the files a PR changes, so one post that slips through doesn't fail every later PR.
       - name: Check one sentence per line
         uses: madolson/sentence-per-line@a8a3ecebed791b3087fd6e0b94af1224f8cd1a20 # v1.0.0
         with:
           paths: content/blog
-          scope: changed-lines
-          fail: false
+          scope: changed-files
