@@ -96,9 +96,14 @@ You will benefit from a shared L2 KV cache if any of the following describes you
 
 **Where it will not help.**
 
-- If your whole working set fits in GPU and CPU memory, for example on a single server or when each user always lands on the same server, you do not need an L2 yet. Little is evicted, so there is little to reload unless your users show a pattern of resuming sessions after long intervals.
-- A cache cannot create GPU capacity. In our run at 8 requests per second on two nodes, conversations past about 16K tokens needed more prefill for their new tokens than the GPUs could deliver, so first-token latency stopped improving. Throughput and streaming speed still improved across the whole run. Where that limit falls depends on your request rate, context length, model size and GPU count, and moving it takes more GPU nodes.
-- Low-reuse workloads gain less. One-shot requests with nothing returning, meaning no growing history and no shared prefix, evict little worth reloading.
+- If your whole working set fits in GPU and CPU memory, for example on a single server or when each user always lands on the same server, you do not need an L2 yet.
+  Little is evicted, so there is little to reload unless your users show a pattern of resuming sessions after long intervals.
+- A cache cannot create GPU capacity.
+  In our run at 8 requests per second on two nodes, conversations past about 16K tokens needed more prefill for their new tokens than the GPUs could deliver, so first-token latency stopped improving.
+  Throughput and streaming speed still improved across the whole run.
+  Where that limit falls depends on your request rate, context length, model size and GPU count, and moving it takes more GPU nodes.
+- Low-reuse workloads gain less.
+  One-shot requests with nothing returning, meaning no growing history and no shared prefix, evict little worth reloading.
 
 ## Follow along: set up a KV cache
 

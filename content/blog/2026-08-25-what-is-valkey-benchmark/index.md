@@ -10,13 +10,15 @@ featured = true
 featured_image = "/assets/media/featured/random-05.webp"
 +++
 
-Benchmarking your Valkey deployment allows you to understand how your infrastructure behaves under load and where its limits are. And Valkey leverages this with an easy-to-use tool that allows you to get actionable figures for your deployment and to evaluate that performance.
+Benchmarking your Valkey deployment allows you to understand how your infrastructure behaves under load and where its limits are.
+And Valkey leverages this with an easy-to-use tool that allows you to get actionable figures for your deployment and to evaluate that performance.
 
 This blog post explores the functions of the tool and some common traps you might encounter on your first run.
 
 ## What is `valkey-benchmark`?
 
-Valkey ships with `valkey-benchmark`, a CLI load-generation tool that simulates multiple clients sending commands at a Valkey deployment on your hardware. The tool helps you answer "how does my server perform under load", and not "how fast is Valkey" in your environment.
+Valkey ships with `valkey-benchmark`, a CLI load-generation tool that simulates multiple clients sending commands at a Valkey deployment on your hardware.
+The tool helps you answer "how does my server perform under load", and not "how fast is Valkey" in your environment.
 
 You can use the tool by running `valkey-benchmark` with no arguments against your local deployment, using multiple client connections to the server to give you a quick benchmark of your system.
 
@@ -42,9 +44,12 @@ That's a real number, given how simple this default run is, but it's worth askin
 
 ### The default run isn't your workload
 
-A bare run like the above result rarely reflects how your system behaves under real load. The 67k req/s hit the same single key. There is no real key-space pressure, no cache-miss behavior and no memory access patterns resembling real-life production environments.
+A bare run like the above result rarely reflects how your system behaves under real load.
+The 67k req/s hit the same single key.
+There is no real key-space pressure, no cache-miss behavior and no memory access patterns resembling real-life production environments.
 
-The actual payload was 3 bytes, which is certainly smaller than anything most applications actually store. With no pipelining, one in-flight request per connection, it resembles a network-bound worst case rather than anything a real pipelining client would produce.
+The actual payload was 3 bytes, which is certainly smaller than anything most applications actually store.
+With no pipelining, one in-flight request per connection, it resembles a network-bound worst case rather than anything a real pipelining client would produce.
 
 However, it answers a more focused question that most people assume, "how fast can 50 unpipelined connections hit one key?", not "how will my application perform".
 
@@ -52,11 +57,14 @@ And the default run is not bad, it's just not representative of a realistic work
 
 ## Three ways to make your benchmark resemble production
 
-Before diving in, it's worth stating the golden rule of a useful benchmark: compare apples to apples. In this case, you can compare different versions of Valkey on the same workload or the same version of Valkey, but with different options.
+Before diving in, it's worth stating the golden rule of a useful benchmark: compare apples to apples.
+In this case, you can compare different versions of Valkey on the same workload or the same version of Valkey, but with different options.
 
 ### Simulate a real keyspace
 
-By default, `valkey-benchmark` repeatedly accesses the same key. Most applications operate over thousands or millions of keys. A realistic keyspace introduces cache misses, different memory access patterns, and a workload that more closely resembles production.
+By default, `valkey-benchmark` repeatedly accesses the same key.
+Most applications operate over thousands or millions of keys.
+A realistic keyspace introduces cache misses, different memory access patterns, and a workload that more closely resembles production.
 
 You can generate more realistic keyspace benchmarks using random keys with the `-r` option:
 
@@ -64,11 +72,17 @@ You can generate more realistic keyspace benchmarks using random keys with the `
 valkey-benchmark -t set -r 100000 -n 1000000
 ```
 
-Instead of repeatedly updating a single key, each operation selects a random key from a space of 100,000 possible keys. After one million requests you end up with roughly 100,000 keys stored, closely resembling an application repeatedly writing into an existing dataset.
+Instead of repeatedly updating a single key, each operation selects a random key from a space of 100,000 possible keys.
+After one million requests you end up with roughly 100,000 keys stored, closely resembling an application repeatedly writing into an existing dataset.
 
-> On an empty database, the above command produces approximately 100,000 stored keys for a total of about 100mb of data. Existing keys may be overwritten, you can verify this with the `DBSIZE` command. While 100mb is fine for getting to know the benchmarking tool it could possibly fit into a large L3 cache. Going up to 1,000,000 stored keys will reliably avoid any hardware caches.
+> On an empty database, the above command produces approximately 100,000 stored keys for a total of about 100mb of data.
+> Existing keys may be overwritten, you can verify this with the `DBSIZE` command.
+> While 100mb is fine for getting to know the benchmarking tool it could possibly fit into a large L3 cache.
+> Going up to 1,000,000 stored keys will reliably avoid any hardware caches.
 
-The important point isn't the exact number of keys. It is choosing a keyspace that resembles your own application. A session cache, leaderboard, and job queue all exercise memory differently.
+The important point isn't the exact number of keys.
+It is choosing a keyspace that resembles your own application.
+A session cache, leaderboard, and job queue all exercise memory differently.
 
 In the above case, the example result is:
 
@@ -84,13 +98,15 @@ _NOTE: The exact numbers vary from run to run, the point is the change in what's
 
 ### Use realistic payload transmissions
 
-The default `valkey-benchmark` stores values that are 3 bytes long. It keeps the benchmark lightweight, but realistically session data, cached API responses and serialized objects are often much larger.
+The default `valkey-benchmark` stores values that are 3 bytes long.
+It keeps the benchmark lightweight, but realistically session data, cached API responses and serialized objects are often much larger.
 
 The payload size often has little effect until you cross a certain threshold once you're pipelining, because 10-byte, 100-byte, and 1000-byte payloads all produce roughly the same throughput when accessing Valkey over an ethernet network, with the effect breaking down once payloads approach the ethernet packet size (~1500 bytes).
 
 These larger values not only affect memory consumption, but also increase network bandwidth usage requiring more memory to copy and allocate, which expose more performance characteristics than the default payloads.
 
-You can change the generated value size with the `-d` option. Combining this with a realistic keyspace (-r) allows you to simulate a workload that is representative of a realistic application rather than the benchmark's default configuration:
+You can change the generated value size with the `-d` option.
+Combining this with a realistic keyspace (-r) allows you to simulate a workload that is representative of a realistic application rather than the benchmark's default configuration:
 
 ```text
 valkey-benchmark -t set -r 100000 -n 1000000 -d 1024
@@ -104,13 +120,17 @@ Summary:
                 0.263     0.088     0.215     0.559     1.175     5.119
 ```
 
-The result numbers show a modest change from adding a 1024-byte payload. A similar effect applies over ethernet networks specifically: 10-byte, 100-byte, and 1000-byte payloads all produce roughly the same throughput, with the effect breaking down near the ethernet packet size (~1500 bytes). Let's see pipelining's actual effect next.
+The result numbers show a modest change from adding a 1024-byte payload.
+A similar effect applies over ethernet networks specifically: 10-byte, 100-byte, and 1000-byte payloads all produce roughly the same throughput, with the effect breaking down near the ethernet packet size (~1500 bytes).
+Let's see pipelining's actual effect next.
 
 ### Pipeline requests like a real client
 
-Most production clients do not wait for every command to finish before sending the next one. Instead, they batch several requests together using pipelining, which reduces the cost of network round trips.
+Most production clients do not wait for every command to finish before sending the next one.
+Instead, they batch several requests together using pipelining, which reduces the cost of network round trips.
 
-In Valkey, the default benchmark has pipelining disabled, meaning each connection has only one outstanding request. However, modern applications do not have this type of conservative, network-bound workload.
+In Valkey, the default benchmark has pipelining disabled, meaning each connection has only one outstanding request.
+However, modern applications do not have this type of conservative, network-bound workload.
 
 Adding even a modest pipeline dramatically changes the picture, and combined with a realistic keyspace and payload size, pipelining provides a much stronger baseline for evaluating your infrastructure:
 
@@ -118,7 +138,8 @@ Adding even a modest pipeline dramatically changes the picture, and combined wit
 valkey-benchmark -t set -r 100000 -n 1000000 -d 1024 -P 16
 ```
 
-This benchmark measures how efficiently your system processes batches of commands through Valkey. Depending on your workload, throughput can increase several times over by matching the pipelining strategy used by your application.
+This benchmark measures how efficiently your system processes batches of commands through Valkey.
+Depending on your workload, throughput can increase several times over by matching the pipelining strategy used by your application.
 
 ```text
 Summary:
@@ -145,7 +166,8 @@ Compared to a standalone benchmark, two things change:
 - `-c` (client connections) must be at least the number of nodes in your cluster; with fewer clients than nodes, some nodes will never get contacted.
 - Custom commands need `{tag}` in the key name, a placeholder that ensures the command routes to the correct node.
 
-If you also want to stress read replicas, add the `--rfr` (read-from-replicas) argument, with a mode of `no`, `yes`, or `all`. Use this only with read commands as writes sent to a replica are rejected.
+If you also want to stress read replicas, add the `--rfr` (read-from-replicas) argument, with a mode of `no`, `yes`, or `all`.
+Use this only with read commands as writes sent to a replica are rejected.
 
 For example, against a 6-node cluster (3 primaries and 3 replicas), reading from replicas only:
 
@@ -157,9 +179,11 @@ _NOTE: This example requires an actual Valkey cluster deployment, it does not ru
 
 ## Putting it all together
 
-Between a realistic keyspace, representative payloads, and pipelining that matches your client, `valkey-benchmark` can move from a synthetic microbenchmark to something that actually predicts how your application behaves under load. The tool's own goal is reproducibility, so anchor your numbers to a fixed set of options, and compare against your own past runs rather than other benchmark tools.
+Between a realistic keyspace, representative payloads, and pipelining that matches your client, `valkey-benchmark` can move from a synthetic microbenchmark to something that actually predicts how your application behaves under load.
+The tool's own goal is reproducibility, so anchor your numbers to a fixed set of options, and compare against your own past runs rather than other benchmark tools.
 
-Before actually trusting any of the above numbers for planning capacity, run the commands against your own staging environment with values that match your actual traffic. Here's a starting point you can adapt:
+Before actually trusting any of the above numbers for planning capacity, run the commands against your own staging environment with values that match your actual traffic.
+Here's a starting point you can adapt:
 
 ```text
 valkey-benchmark -t set,get -r 100000 -d 1024 -P 16 -n 1000000 -q

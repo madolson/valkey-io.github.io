@@ -11,7 +11,9 @@ featured = true
 
 Imagine this: your application is running fine, until one day, out of the blue, requests start timing out.
 The only thing you know for certain is that you implemented Valkey to be somewhere in the request path.
-Is it memory pressure? A lagging replica? A burst of slow commands?
+Is it memory pressure?
+A lagging replica?
+A burst of slow commands?
 Without metrics, "somewhere in the request path" is as specific as your diagnosis gets.
 
 Enter Prometheus.
@@ -22,7 +24,8 @@ This post covers two popular ways to get Valkey metrics into Prometheus format, 
 [Prometheus](https://prometheus.io/) is an open-source systems monitoring and alerting toolkit designed for reliability, multi-dimensional data collection and querying even during outages or broken architectures.
 It scrapes and periodically pulls metrics from instrumented jobs exposed by the systems it monitors, storing them as time series (changes over time) in its own local database, which allows you to query, graph, and alert on that data using its flexible query language, [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/).
 
-Each Prometheus server is standalone and runs independently. It relies only on:
+Each Prometheus server is standalone and runs independently.
+It relies only on:
 
 - a local storage such as an HDD or SSD by default,
 - optionally, [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/), which handles routing and deduplicating notifications.
@@ -57,7 +60,8 @@ BetterDB is a full monitoring and observability application that provides real-t
 
 ### What metrics does BetterDB cover
 
-It exposes its own metrics at `GET /api/prometheus/metrics` in the standard text/plain format and standard Node.js process metrics from `prom-client`. It covers the following:
+It exposes its own metrics at `GET /api/prometheus/metrics` in the standard text/plain format and standard Node.js process metrics from `prom-client`.
+It covers the following:
 
 - **Core Valkey performance**: Operations processed per second, memory usage, and network throughput, derived from `INFO`.
 - **ACL audit metrics**: Denied ACL events, broken down by reason and by username, used to catch misconfigured permissions or attempted unauthorized access.
@@ -116,7 +120,8 @@ Most items from Valkey's `INFO` command are exported directly:
 - **Persistence**: RDB save status, AOF status, last save time and duration.
 - **Keyspace hits/misses**: The raw data needed for a cache hit-ratio panel.
 - **Cluster support**: With `--is-cluster`, it can discover and scrape every node in a Valkey Cluster using the `/discover-cluster-nodes` endpoint in the Prometheus configuration.
-- **Availability Zone awareness**: Support for Valkey's AZ-aware replica routing metrics is available in [PR 1177](https://github.com/oliver006/redis_exporter/pull/1177). When Valkey reports an `availability_zone` field in its `INFO` output, the exporter includes it automatically.
+- **Availability Zone awareness**: Support for Valkey's AZ-aware replica routing metrics is available in [PR 1177](https://github.com/oliver006/redis_exporter/pull/1177).
+  When Valkey reports an `availability_zone` field in its `INFO` output, the exporter includes it automatically.
 - **Custom and key-level metrics**: Using `--check-keys`, `--check-single-keys`, and `--check-key-groups`, you can export the size or length of specific keys or key patterns (handy for tracking the size of a specific queue or sorted set), and even aggregate memory usage by key-naming convention using Lua scripts run on the server-side.
 
 **Example**

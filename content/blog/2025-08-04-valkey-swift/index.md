@@ -14,15 +14,24 @@ We are excited to introduce the preview release of [valkey-swift](https://github
 
 ## The Client
 
-Valkey-swift is a modern swift client built with Swift concurrency in mind. Using Valkey from Swift lets you take advantage of a strongly typed API, Swift's memory and data race safety guarantees, as well as maintaining a very light memory footprint. The API uses structured concurrency; a paradigm designed to bring clarity to concurrent programming by using the structure of your code to define the lifetimes of tasks and associated resources. This allows you to reason about your code locally. The client includes the following features:
+Valkey-swift is a modern swift client built with Swift concurrency in mind.
+Using Valkey from Swift lets you take advantage of a strongly typed API, Swift's memory and data race safety guarantees, as well as maintaining a very light memory footprint.
+The API uses structured concurrency; a paradigm designed to bring clarity to concurrent programming by using the structure of your code to define the lifetimes of tasks and associated resources.
+This allows you to reason about your code locally.
+The client includes the following features:
 
 ### Connection Pool
 
-The client includes a persistent connection pool. Instead of establishing a new connection for every request, it leases a connection from a pool of existing connections. This minimizes the time and resources required to get a connection to your Valkey server. 
+The client includes a persistent connection pool.
+Instead of establishing a new connection for every request, it leases a connection from a pool of existing connections.
+This minimizes the time and resources required to get a connection to your Valkey server. 
 
 ### Commands
 
-The project uses code generation to generate all of Valkey's command set. This ensures that all of Valkey's features are available, and includes the string, list, set, sorted set, stream, hash, geospatial, hyperloglog, and pub/sub commands. Using code generation has the added bonus of allowing us to easily keep up to date with the latest Valkey command changes. All the Valkey commands are available directly from `ValkeyClient`. 
+The project uses code generation to generate all of Valkey's command set.
+This ensures that all of Valkey's features are available, and includes the string, list, set, sorted set, stream, hash, geospatial, hyperloglog, and pub/sub commands.
+Using code generation has the added bonus of allowing us to easily keep up to date with the latest Valkey command changes.
+All the Valkey commands are available directly from `ValkeyClient`. 
 
 ```swift
 try await valkeyClient.set("Key1", value: "Test")
@@ -42,7 +51,9 @@ When exiting the closure the connection is auto-released, avoiding the potential
 
 ### Pipelining
 
-Valkey Pipelining is a technique for improving performance. It sends multiple commands at the same time without waiting for the response of each individual command. It avoids the round trip time between each command, and removes the relation between receiving the response from a request and sending the next request.
+Valkey Pipelining is a technique for improving performance.
+It sends multiple commands at the same time without waiting for the response of each individual command.
+It avoids the round trip time between each command, and removes the relation between receiving the response from a request and sending the next request.
 
 ![An image that shows non-pipelined commands waiting for each response, and pipelined commands that send a burst of commands, a technique which shows the advantage of pipelining by submitting sets of commands quickly.](images/valkey-pipelining.png)
 
@@ -60,7 +71,8 @@ let count = try lpushResult.get()  // 2
 let value = try rpopResult.get()  // ByteBuffer containing "entry1" string
 ```
 
-The second way to take advantage of pipelining is to use [Swift Concurrency](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/). Because the `ValkeyConnection` type is a Swift [actor](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency#Actors) it can be used across concurrent tasks without concern for data race issues. 
+The second way to take advantage of pipelining is to use [Swift Concurrency](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/).
+Because the `ValkeyConnection` type is a Swift [actor](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency#Actors) it can be used across concurrent tasks without concern for data race issues. 
 
 Unlike the `execute(_:)` function the commands will be sent individually but the sending of a command is not dependent on a previous command returning a response.
 
@@ -80,7 +92,13 @@ try await valkeyClient.withConnection { connection in
 
 ### Pub/Sub
 
-Valkey can be used as a message broker using its publish/subscribe messaging model. A subscription is a stream of messages from a channel. The easiest way to model this is with a Swift `AsyncSequence`. The valkey-swift subscription API provides a simple way to manage subscriptions with a single function call that automatically subscribes and unsubscribes from channels as needed. You provide it with a closure, it calls `SUBSCRIBE` on the channels you specified, and provides an `AsyncSequence` of messages from those channels. When you exit the closure, the connection sends the relevant `UNSUBSCRIBE` commands. This avoids the common user error of forgetting to unsubscribe from a channel once it is no longer needed.
+Valkey can be used as a message broker using its publish/subscribe messaging model.
+A subscription is a stream of messages from a channel.
+The easiest way to model this is with a Swift `AsyncSequence`.
+The valkey-swift subscription API provides a simple way to manage subscriptions with a single function call that automatically subscribes and unsubscribes from channels as needed.
+You provide it with a closure, it calls `SUBSCRIBE` on the channels you specified, and provides an `AsyncSequence` of messages from those channels.
+When you exit the closure, the connection sends the relevant `UNSUBSCRIBE` commands.
+This avoids the common user error of forgetting to unsubscribe from a channel once it is no longer needed.
 
 ```swift
 try await valkeyClient.withConnection { connection in
@@ -94,16 +112,21 @@ try await valkeyClient.withConnection { connection in
 
 ### Valkey Cluster
 
-Valkey scales horizontally with a deployment called Valkey Cluster. Data is sharded across multiple Valkey servers based on the hash of the key being accessed. It also provides a level of availability, using replicas. You can continue operations even when a node fails or is unable to communicate.
+Valkey scales horizontally with a deployment called Valkey Cluster.
+Data is sharded across multiple Valkey servers based on the hash of the key being accessed.
+It also provides a level of availability, using replicas.
+You can continue operations even when a node fails or is unable to communicate.
 
-Swift-valkey includes a cluster client `ValkeyClusterClient`. This includes support for:
+Swift-valkey includes a cluster client `ValkeyClusterClient`.
+This includes support for:
 1. Election based cluster topology discovery and maintenance.
 2. Command routing to the appropriate node based on key hashslots.
 3. Handling of MOVED errors for proper cluster resharding.
 4. Connection pooling and failover.
 5. Circuit breaking during cluster disruptions.
 
-The following example shows how to create a cluster client that uses `ValkeyStaticNodeDiscovery` to find the first node in the cluster. From there the client discovers the remains of the cluster topology.
+The following example shows how to create a cluster client that uses `ValkeyStaticNodeDiscovery` to find the first node in the cluster.
+From there the client discovers the remains of the cluster topology.
 ```swift
 let clusterClient = ValkeyClusterClient(
     clientConfiguration: clientConfiguration,
@@ -114,7 +137,8 @@ let clusterClient = ValkeyClusterClient(
 )
 ```
 
-All the standard Valkey commands are available to the cluster client. The only requirement is that if a command references two of more keys, they all come from the same shard in the cluster.
+All the standard Valkey commands are available to the cluster client.
+The only requirement is that if a command references two of more keys, they all come from the same shard in the cluster.
 
 ```swift
 try await clusterClient.xread(
@@ -185,7 +209,10 @@ func testValkey(_ valkeyClient: ValkeyClient, logger: Logger) async throws {
 }
 ```
 
-The code above creates a client. The client needs a background process to manage its connection pool so it sets up a `TaskGroup` which runs the connection pool background process concurrently with the `testValkey` function. The code in the `testValkey` function sets the value of key "foo" to "bar" and then gets the value of key "foo". If it returns a value it is printed to the log.
+The code above creates a client.
+The client needs a background process to manage its connection pool so it sets up a `TaskGroup` which runs the connection pool background process concurrently with the `testValkey` function.
+The code in the `testValkey` function sets the value of key "foo" to "bar" and then gets the value of key "foo".
+If it returns a value it is printed to the log.
 
 To run your code use on the command line:
 ```

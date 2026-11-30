@@ -116,12 +116,16 @@ A test that passes against Valkey and fails against the fake is a bug report aga
 Some behavior that tests depend on is not in the command docs, and the fake has had to match it case by case.
 Each of these cases suggests a habit for your own tests:
 
-- **Use `server.call()` in new Lua scripts.** Valkey 8.0 [registers `server` as the scripting API and keeps `redis` as an alias](https://github.com/valkey-io/valkey/blob/8.0.0/src/script_lua.c#L1478-L1486), so existing scripts keep working.
+- **Use `server.call()` in new Lua scripts.**
+  Valkey 8.0 [registers `server` as the scripting API and keeps `redis` as an alias](https://github.com/valkey-io/valkey/blob/8.0.0/src/script_lua.c#L1478-L1486), so existing scripts keep working.
   `FakeValkey` supports the `server` global from [version 2.36.0](https://github.com/cunla/fakeredis-py/pull/480), added by [Przemysław Buczkowski](https://github.com/przemub); if a script fails under the fake with `attempt to index global 'server' (a nil value)`, upgrade the library.
-- **Assert on the exception class, not the error text.** Messages can change between releases: Valkey 7.2.4 rejects a Lua table passed as a command argument with [`Lua redis lib command arguments must be strings or integers`](https://github.com/valkey-io/valkey/blob/7.2.4/src/script_lua.c#L851), and Valkey 9.1.2 with [`Command arguments must be strings or integers`](https://github.com/valkey-io/valkey/blob/9.1.2/src/modules/lua/script_lua.c#L729).
+- **Assert on the exception class, not the error text.**
+  Messages can change between releases: Valkey 7.2.4 rejects a Lua table passed as a command argument with [`Lua redis lib command arguments must be strings or integers`](https://github.com/valkey-io/valkey/blob/7.2.4/src/script_lua.c#L851), and Valkey 9.1.2 with [`Command arguments must be strings or integers`](https://github.com/valkey-io/valkey/blob/9.1.2/src/modules/lua/script_lua.c#L729).
   The fake [picks the message by `server_type`](https://github.com/cunla/fakeredis-py/blob/v2.38.0/fakeredis/commands_mixins/scripting_mixin.py#L530-L536), but a test that checks only `pytest.raises(valkey.ResponseError)` passes on every version.
-- **Catch `valkey.ResponseError` in code written against valkey-py.** It is a different class from the one redis-py raises, and `FakeValkey` raises it from [version 2.31.0](https://github.com/cunla/fakeredis-py/issues/402), so require at least that version if your code has `except valkey.ResponseError` blocks.
-- **Gate version-specific integration tests on `valkey_version`.** Valkey also reports a `redis_version` field for compatibility, but it stays at `7.2.4` in every Valkey release, so it cannot tell 8.1 from 9.1; the library's own fixtures read `valkey_version`.
+- **Catch `valkey.ResponseError` in code written against valkey-py.**
+  It is a different class from the one redis-py raises, and `FakeValkey` raises it from [version 2.31.0](https://github.com/cunla/fakeredis-py/issues/402), so require at least that version if your code has `except valkey.ResponseError` blocks.
+- **Gate version-specific integration tests on `valkey_version`.**
+  Valkey also reports a `redis_version` field for compatibility, but it stays at `7.2.4` in every Valkey release, so it cannot tell 8.1 from 9.1; the library's own fixtures read `valkey_version`.
 
 ## Checking a migration to Valkey
 
@@ -177,10 +181,12 @@ The [supported commands docs](https://github.com/cunla/fakeredis-py/tree/v2.38.0
 
 Use a real server for the rest:
 
-- **Commands the fake does not implement.** The docs mark each one, for example [`INFO` and `LATENCY`](https://github.com/cunla/fakeredis-py/blob/v2.38.0/docs/supported-commands/Redis/SERVER.md#L171-L177), so `client.info()` against `FakeValkey` raises `unknown command 'info'`.
+- **Commands the fake does not implement.**
+  The docs mark each one, for example [`INFO` and `LATENCY`](https://github.com/cunla/fakeredis-py/blob/v2.38.0/docs/supported-commands/Redis/SERVER.md#L171-L177), so `client.info()` against `FakeValkey` raises `unknown command 'info'`.
 - **Behavior that needs more than one node**, such as replication, failover, and cluster mode.
   The fake runs a single in-process server, and the docs mark the [cluster commands](https://github.com/cunla/fakeredis-py/blob/v2.38.0/docs/supported-commands/Redis/CLUSTER.md) as not implemented.
-- **Latency and memory usage.** The fake stores data in Python objects, not in Valkey's data structures, so its numbers say nothing about your server.
+- **Latency and memory usage.**
+  The fake stores data in Python objects, not in Valkey's data structures, so its numbers say nothing about your server.
 
 The split I recommend is fakes in unit tests on every commit, plus a smaller set of integration tests against the Valkey version you run in production.
 

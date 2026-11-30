@@ -59,7 +59,8 @@ We also manually seeded 50 outliers, ranging from 100 KB to 1 MB, to test discov
 | 1,750,000 | 9.13s |
 | 2,000,000 | 10.34s |
 
-That is roughly 7,700 keys per second per primary, so you can estimate from your own key count and shard count. Collection types and higher network latency will push it slower.
+That is roughly 7,700 keys per second per primary, so you can estimate from your own key count and shard count.
+Collection types and higher network latency will push it slower.
 
 ## What to do once you have the results
 

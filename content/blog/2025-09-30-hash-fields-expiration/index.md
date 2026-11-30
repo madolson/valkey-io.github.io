@@ -24,7 +24,8 @@ If you stored multiple fields in a hash, you could set a TTL for the hash itself
 
 That limitation forced developers into awkward choices.
 
-Imagine you’re running a feature flag system. You want to store all of a customer’s feature toggles inside one hash:
+Imagine you’re running a feature flag system.
+You want to store all of a customer’s feature toggles inside one hash:
 
 * Some flags are short-lived experiments, meant to turn off automatically after a few seconds or minutes.
 
@@ -44,9 +45,12 @@ In order to understand the problem, it’s important to understand how expiratio
 
 Valkey uses two complementary mechanisms to reclaim expired keys:
 
-* **Lazy expiration:** A key is deleted only when accessed. If you try to read or write an expired key, Valkey notices it has passed its TTL and deletes it immediately. This is cheap, but untouched keys would linger indefinitely and waste memory.
+* **Lazy expiration:** A key is deleted only when accessed.
+  If you try to read or write an expired key, Valkey notices it has passed its TTL and deletes it immediately.
+  This is cheap, but untouched keys would linger indefinitely and waste memory.
 
-* **Active expiration:** A background cron job runs 10 times per second, sampling a small set of keys with expiration. Expired keys are deleted until a time budget is reached, ensuring memory is reclaimed proactively without introducing latency spikes.
+* **Active expiration:** A background cron job runs 10 times per second, sampling a small set of keys with expiration.
+  Expired keys are deleted until a time budget is reached, ensuring memory is reclaimed proactively without introducing latency spikes.
 
 For hash fields, we made a key design choice: we did not implement lazy expiration.
 Adding expiration checks to every [`HGET`](/commands/hget), [`HSET`](/commands/hset), or [`HDEL`](/commands/hdel) would have complicated the hot path of hash commands and risked performance regressions.
@@ -58,11 +62,14 @@ how do we efficiently track and clean up expired fields inside hashes that may c
 when only a small subset are volatile — and an even smaller fraction are expired at any given time?
 The challenge is balancing three conflicting goals:
 
-* **Keep memory usage small.** Hashes can grow to millions of fields, so metadata overhead must be minimal.
+* **Keep memory usage small.**
+  Hashes can grow to millions of fields, so metadata overhead must be minimal.
 
-* **Maintain fast lookups and updates.** Most hash commands run in `O(1)` time, and expiration tracking can’t change that.
+* **Maintain fast lookups and updates.**
+  Most hash commands run in `O(1)` time, and expiration tracking can’t change that.
 
-* **Reclaim memory efficiently.** The active expiration job is time-bounded, so we need to minimize wasted CPU cycles spent scanning unexpired fields.
+* **Reclaim memory efficiently.**
+  The active expiration job is time-bounded, so we need to minimize wasted CPU cycles spent scanning unexpired fields.
 
 ### Approaches Considered
 
@@ -74,7 +81,8 @@ This seemed simple: build a secondary hashtable in each Hash object which maps o
 
 ![Diagram illustrating optional solution using a secondary hashtable index](hfe-alternative-hashtable.png)
 
-This is actually the way volatile generic keys are being tracked. Per each database, Valkey manage a secondary map mapping volatile keys.
+This is actually the way volatile generic keys are being tracked.
+Per each database, Valkey manage a secondary map mapping volatile keys.
 During active expiration process the existing job scan the secondary map and each key found to pass it's assigned TTL is expired and it's memory is reclaimed.
 The problem with this design option is the potential inefficiency introduced while scanning many items which should not expire.
 
@@ -84,15 +92,19 @@ Using a radix tree to hold field names plus expirations provides sorted access f
 
 ![Diagram illustrating optional solution using a secondary radix-tree index](hfe-alternative-radixtree.png)
 
-This is also not a new concept in Valkey. In fact this exact structure is being used to manage client connections blocked on key operations
+This is also not a new concept in Valkey.
+In fact this exact structure is being used to manage client connections blocked on key operations
 like [`BLPOP`](/commands/blpop/) and [`XREAD`](/commands/xread/).
 
-But the memory overhead per node was high. During experiments we measured more than 54 bytes overhead per each hash field when using this type of index.
+But the memory overhead per node was high.
+During experiments we measured more than 54 bytes overhead per each hash field when using this type of index.
 
 #### 3. Global sorted structure
 
-We wanted to have the ability to efficiently scan over fields which are already expired. A good way to achieve this is by using a sorted index.
-Using a radix tree was possible, but the memory overhead was high. Instead we could use a more lightweight data structure like a skip list, which memory consumption is more bounded
+We wanted to have the ability to efficiently scan over fields which are already expired.
+A good way to achieve this is by using a sorted index.
+Using a radix tree was possible, but the memory overhead was high.
+Instead we could use a more lightweight data structure like a skip list, which memory consumption is more bounded
 and is not governed by the data atrophy.
 
 ![Diagram illustrating optional solution using a secondary skiplist index](hfe-alternative-skiplist.png)
@@ -114,7 +126,8 @@ This adaptability keeps the number of buckets small while ensuring they’re fin
 When a new field with TTL is added, the volatile set either places it into an existing bucket or creates a new one.
 If a bucket grows too large, it is narrowed into smaller time windows to keep expiration scans efficient.
 For example: scanning 1,000 items in a single 10-second bucket may result in mostly misses, while spreading them across 10 smaller buckets avoids wasted work.
-Why not always use a very small time window (e.g few milliseconds) for each bucket? The reason is memory.
+Why not always use a very small time window (e.g few milliseconds) for each bucket?
+The reason is memory.
 Recall that the buckets are managed in a Radix-Tree which introduces a high overhead per each item.
 When many buckets are used, the memory overhead can be high and we might end up with the same memory overhead introduced by using a Radix-Tree index.
 
@@ -260,7 +273,8 @@ We can check the remaining TTL for the password field:
  > [46]
 ```
 
-The reply shows the remaining time in seconds for the field to live. We can also query the absolute expiration time:
+The reply shows the remaining time in seconds for the field to live.
+We can also query the absolute expiration time:
 
 ```python
  client.hexpiretime("User1", ["password"])
@@ -297,7 +311,8 @@ links:valkey:blogs -> {
 
 Here’s how hash field expirations help:
 
-* Each link can have a TTL representing its “relevance window.” If a link hasn’t been accessed within a certain period, it automatically expires.
+* Each link can have a TTL representing its “relevance window.”
+  If a link hasn’t been accessed within a certain period, it automatically expires.
 * Every time a user queries or updates a link, its TTL can be refreshed, keeping active links alive while letting inactive ones naturally fall off.
 * Expired links are removed automatically, so you don’t need extra cleanup logic and can focus on active links.
 
@@ -323,12 +338,14 @@ link_data = client.hgetex(
 
 ## What’s Next?
 
-What we’ve shipped so far is just the first step: the ability to set and control time-to-live at the hash field level. But we’re not stopping here.
+What we’ve shipped so far is just the first step: the ability to set and control time-to-live at the hash field level.
+But we’re not stopping here.
 Future work will focus on two main areas: reducing memory overhead and improving performance. 
 For example, we plan to support compressed encodings for hashes with volatile fields, and to leverage modern CPU features such as memory prefetching and SIMD instructions to speed up operations.
 
 Another critical area for improvement is the active expiration job. 
-Today, all volatile data in Valkey is tracked in unsorted maps (hashtables). The background job must repeatedly scan these unordered sets, which means wasting CPU cycles on entries that aren’t close to expiration. 
+Today, all volatile data in Valkey is tracked in unsorted maps (hashtables).
+The background job must repeatedly scan these unordered sets, which means wasting CPU cycles on entries that aren’t close to expiration. 
 By introducing structured tracking—through the volatile set or even alternative approaches like [Hierarchal Time Wheels](https://www.cs.columbia.edu/~nahum/w6998/papers/sosp87-timing-wheels.pdf) —we can significantly 
 reduce wasted work and make expiration more efficient at scale.
 

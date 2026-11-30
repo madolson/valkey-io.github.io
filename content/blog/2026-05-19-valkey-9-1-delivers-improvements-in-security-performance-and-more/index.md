@@ -11,14 +11,17 @@ featured = true
 featured_image = "/assets/media/featured/Valkey-Release.svg"
 +++
 
-The Valkey community is excited to announce version 9.1.0 This latest release includes new functionality and improvements for security, observability, performance, efficiency, and tooling from over eighty contributors. Let's take a look at a few of the highlights in this release.
+The Valkey community is excited to announce version 9.1.0 This latest release includes new functionality and improvements for security, observability, performance, efficiency, and tooling from over eighty contributors.
+Let's take a look at a few of the highlights in this release.
 
 
 ## Security
 
 Release 9.1 strengthens Valkey's security capabilities with several important enhancements:
 
-**Numbered Database-level Access Control:** Valkey enables stronger multi-tenant solution isolation and more granular security policies by allowing administrators to restrict which commands a user may execute with per-database granularity. Previously, ACL rules could control which commands a user could execute and which keys they could access, but that access applied to any database. With database-level ACLs, administrators and operators can now scope user permissions to specific databases.
+**Numbered Database-level Access Control:** Valkey enables stronger multi-tenant solution isolation and more granular security policies by allowing administrators to restrict which commands a user may execute with per-database granularity.
+Previously, ACL rules could control which commands a user could execute and which keys they could access, but that access applied to any database.
+With database-level ACLs, administrators and operators can now scope user permissions to specific databases.
 
 As an example, we can create a user and limit their access to databases 0 and 1:
 ```bash
@@ -39,9 +42,12 @@ But not database 2:
 (error) NOPERM No permissions to access database
 ```
 
-**Lua Moved to a Module:** Valkey 9.1 moves the Lua scripting engine into its own module, decoupling it from the core server. By extracting Lua into a module, Valkey reduces its security surface area and gives operators the option to disable Lua entirely if it is not required. To make it easier to understand which scripting engines are loaded, the  [`INFO`](https://valkey.io/commands/info/) command has a new reply section named `Scripting Engines`.
+**Lua Moved to a Module:** Valkey 9.1 moves the Lua scripting engine into its own module, decoupling it from the core server.
+By extracting Lua into a module, Valkey reduces its security surface area and gives operators the option to disable Lua entirely if it is not required.
+To make it easier to understand which scripting engines are loaded, the  [`INFO`](https://valkey.io/commands/info/) command has a new reply section named `Scripting Engines`.
 
-**TLS Improvements:** Valkey now displays TLS certificate expiration dates via the [`INFO`](https://valkey.io/commands/info/) command, making it easier to detect and avoid outages caused by expired TLS certificates. 9.1 also includes automatic background reloading of TLS certificates to enable rotation without downtime and support for TLS authentication using certificate Subject Alternate Name (SAN) URIs for easier mTLS integration.
+**TLS Improvements:** Valkey now displays TLS certificate expiration dates via the [`INFO`](https://valkey.io/commands/info/) command, making it easier to detect and avoid outages caused by expired TLS certificates.
+9.1 also includes automatic background reloading of TLS certificates to enable rotation without downtime and support for TLS authentication using certificate Subject Alternate Name (SAN) URIs for easier mTLS integration.
 
 
 ## Observability
@@ -50,9 +56,11 @@ But not database 2:
 
 New observability features in Valkey 9.1.0 make it easier to understand how your server is performing:
 
-**Main and I/O Thread Usage Metrics:** CPU usage metrics alone don’t provide enough insight into how loaded a Valkey server is, as the main thread and I/O threads will wait for work in a busy loop that can appear as near 100% CPU utilization, even if the threads are relatively idle. New cumulative metrics for main and I/O thread usage make it easier to monitor your server’s true load and tune accordingly.
+**Main and I/O Thread Usage Metrics:** CPU usage metrics alone don’t provide enough insight into how loaded a Valkey server is, as the main thread and I/O threads will wait for work in a busy loop that can appear as near 100% CPU utilization, even if the threads are relatively idle.
+New cumulative metrics for main and I/O thread usage make it easier to monitor your server’s true load and tune accordingly.
 
-**JSON Logging:** Valkey can now emit server logs in JSON format with the `log-format json` configuration directive, making logs natively parseable by observability tools without custom parsing patterns. To emit logs in JSON format, add the following configuration to `valkey.conf`: 
+**JSON Logging:** Valkey can now emit server logs in JSON format with the `log-format json` configuration directive, making logs natively parseable by observability tools without custom parsing patterns.
+To emit logs in JSON format, add the following configuration to `valkey.conf`: 
 
 ```bash
 log-format json
@@ -93,7 +101,8 @@ Each log line is a single JSON object:
 
 ![Performance: 2.1M requests per second on a single server](valkey-9-1_performance.png)
 
-Valkey 9.1.0 pushes single server throughput to 2.1 million requests per second using 512-byte payloads, 9 IO threads, and a pipeline depth of 10 commands. You can explore the full results and compare across versions on the [Valkey Performance Dashboards](https://valkey.io/performance/).
+Valkey 9.1.0 pushes single server throughput to 2.1 million requests per second using 512-byte payloads, 9 IO threads, and a pipeline depth of 10 commands.
+You can explore the full results and compare across versions on the [Valkey Performance Dashboards](https://valkey.io/performance/).
 
 Notable performance enhancements in 9.1.0 include:
 
@@ -105,7 +114,8 @@ Notable performance enhancements in 9.1.0 include:
 
 **Faster Sorted Set Queries**: Improvements to skiplist query processing makes sorted set operations like [`ZRANGEBYSCORE`](https://valkey.io/commands/zrangebyscore/) and [`ZRANGEBYLEX`](https://valkey.io/commands/zrangebylex/) faster.
 
-**Cached COMMAND responses**: [`COMMAND`](https://valkey.io/commands/command/) responses are now cached. This may reduce connection establishment time for some clients which use this command as part of client initialization.
+**Cached COMMAND responses**: [`COMMAND`](https://valkey.io/commands/command/) responses are now cached.
+This may reduce connection establishment time for some clients which use this command as part of client initialization.
 
 **Enable Hardware Clock by default**: Valkey now enables hardware clock use by default, reducing the overhead of time-related system calls and improving GET and SET performance by up to 3% overall.
 
@@ -131,7 +141,8 @@ Notable performance enhancements in 9.1.0 include:
 
 ### HGETDEL
 
-The new [`HGETDEL`](https://valkey.io/commands/hgetdel/) command atomically retrieves and deletes one or more fields from a hash. This is useful for queue-like patterns where you need to consume and remove data in a single operation, eliminating the need to use a transaction with [`HGET`](https://valkey.io/commands/hget/) followed by an [`HDEL`](https://valkey.io/commands/hdel/).
+The new [`HGETDEL`](https://valkey.io/commands/hgetdel/) command atomically retrieves and deletes one or more fields from a hash.
+This is useful for queue-like patterns where you need to consume and remove data in a single operation, eliminating the need to use a transaction with [`HGET`](https://valkey.io/commands/hget/) followed by an [`HDEL`](https://valkey.io/commands/hdel/).
 
 Let's see a practical example showing a job hash where `status` and `payload` fields are atomically retrieved and removed in one call, leaving only the `retries` field behind.
 
@@ -148,7 +159,9 @@ Let's see a practical example showing a job hash where `status` and `payload` fi
 
 ### MSETEX
 
-The new [`MSETEX`](https://valkey.io/commands/msetex/) command allows you to set multiple keys with a shared expiration time in a single command. Previously, setting multiple keys with the same TTL required either multiple [`SETEX`](https://valkey.io/commands/setex/) calls or a pipeline of [`SET`](https://valkey.io/commands/set/) and [`EXPIRE`](https://valkey.io/commands/expire/) commands. [`MSETEX`](https://valkey.io/commands/msetex/) simplifies this common pattern and reduces round trips.
+The new [`MSETEX`](https://valkey.io/commands/msetex/) command allows you to set multiple keys with a shared expiration time in a single command.
+Previously, setting multiple keys with the same TTL required either multiple [`SETEX`](https://valkey.io/commands/setex/) calls or a pipeline of [`SET`](https://valkey.io/commands/set/) and [`EXPIRE`](https://valkey.io/commands/expire/) commands.
+[`MSETEX`](https://valkey.io/commands/msetex/) simplifies this common pattern and reduces round trips.
 
 Let's see two examples:
 
@@ -174,7 +187,9 @@ OK
 
 ### CLUSTERSCAN
 
-The new [`CLUSTERSCAN`](https://valkey.io/commands/clusterscan/) command enables cluster-wide key scanning across nodes. Previously, scanning all keys in a cluster required clients to independently [`SCAN`](https://valkey.io/commands/scan/) each node and merge results. [`CLUSTERSCAN`](https://valkey.io/commands/clusterscan/) provides a unified interface for iterating over keys across the entire cluster, simplifying client implementations and operational tooling.
+The new [`CLUSTERSCAN`](https://valkey.io/commands/clusterscan/) command enables cluster-wide key scanning across nodes.
+Previously, scanning all keys in a cluster required clients to independently [`SCAN`](https://valkey.io/commands/scan/) each node and merge results.
+[`CLUSTERSCAN`](https://valkey.io/commands/clusterscan/) provides a unified interface for iterating over keys across the entire cluster, simplifying client implementations and operational tooling.
 
 Let's explore some examples:
 
@@ -230,6 +245,9 @@ Tooling improvements in 9.1.0 include:
 
 ## Thank You to Our Contributors
 
-Over eighty individual contributors made Valkey 9.1.0 possible. For the full list of changes, see the release notes on GitHub [9.1.0-rc1](https://github.com/valkey-io/valkey/releases/tag/9.1.0-rc1) and [9.1.0-rc2](https://github.com/valkey-io/valkey/releases/tag/9.1.0-rc2). Thank you to everyone who contributed code, reported issues, reviewed pull requests, and helped make this release possible. Valkey continues to get better because you helped make it that way. 
+Over eighty individual contributors made Valkey 9.1.0 possible.
+For the full list of changes, see the release notes on GitHub [9.1.0-rc1](https://github.com/valkey-io/valkey/releases/tag/9.1.0-rc1) and [9.1.0-rc2](https://github.com/valkey-io/valkey/releases/tag/9.1.0-rc2).
+Thank you to everyone who contributed code, reported issues, reviewed pull requests, and helped make this release possible.
+Valkey continues to get better because you helped make it that way. 
 
 We encourage you to try Valkey 9.1.0 and share your feedback on [GitHub](https://github.com/valkey-io/valkey) and in the [Valkey community](https://valkey.io/community/).

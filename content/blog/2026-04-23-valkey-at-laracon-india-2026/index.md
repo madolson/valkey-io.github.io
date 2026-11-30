@@ -36,9 +36,13 @@ Over the two-day event, we had the privilege of speaking with more than 100 deve
 
 A few questions came up repeatedly:
 
-* **"Is Valkey really a drop-in replacement for Redis OSS?"** — Yes. Valkey is fully protocol-compatible with Redis OSS 7.2, meaning existing Laravel applications work seamlessly without any code changes.
-* **"What's the story behind Valkey?"** — Valkey was created to ensure the community always has access to a truly open source, permissively licensed (BSD 3-Clause) key-value store. It is governed by the Linux Foundation and maintained by contributors from a wide range of organizations worldwide.
-* **"Can I run Valkey anywhere?"** — Absolutely. Valkey runs on premises, in any cloud environment, or in hybrid deployments. You control where your data lives.
+* **"Is Valkey really a drop-in replacement for Redis OSS?"** — Yes.
+  Valkey is fully protocol-compatible with Redis OSS 7.2, meaning existing Laravel applications work seamlessly without any code changes.
+* **"What's the story behind Valkey?"** — Valkey was created to ensure the community always has access to a truly open source, permissively licensed (BSD 3-Clause) key-value store.
+  It is governed by the Linux Foundation and maintained by contributors from a wide range of organizations worldwide.
+* **"Can I run Valkey anywhere?"** — Absolutely.
+  Valkey runs on premises, in any cloud environment, or in hybrid deployments.
+  You control where your data lives.
 * **"What about performance?"** — Valkey 8.x delivers up to **230% performance improvement** over Valkey 7.2, supporting up to **1.2 million operations per second per server** and up to **1 billion operations per second per cluster** in version 9.0, all with sub-millisecond latency.
 
 The energy at the booth was a clear signal: developers want open-source software they can trust, inspect, and run anywhere; and Valkey delivers exactly that.
@@ -87,9 +91,11 @@ REDIS_HOST=redis.example.com
 REDIS_HOST=valkey.example.com
 ```
 
-That's it. You are on Valkey.
+That's it.
+You are on Valkey.
 
-No code refactoring. No compatibility issues.
+No code refactoring.
+No compatibility issues.
 
 Your existing Laravel configuration for cache, sessions, queues, and broadcasting continues to work exactly as before.
 
@@ -185,7 +191,15 @@ event(new OrderShipped($orded));
 
 ## The Open Source Advantage
 
-It would be easy to frame Valkey purely as a performance story, and the numbers are genuinely impressive. But the deeper story is about what open source software means for the developer community. When a project is governed by a neutral foundation, licensed permissively, and built by contributors who aren't beholden to a single commercial interest, developers can build on it with confidence. They know the rules won't change. They know the community has a voice. They know their contributions matter. That's what Valkey represents, and it's why the response at Laracon India was so enthusiastic. The Laravel community has always understood the value of open-source software. Valkey fits right in.
+It would be easy to frame Valkey purely as a performance story, and the numbers are genuinely impressive.
+But the deeper story is about what open source software means for the developer community.
+When a project is governed by a neutral foundation, licensed permissively, and built by contributors who aren't beholden to a single commercial interest, developers can build on it with confidence.
+They know the rules won't change.
+They know the community has a voice.
+They know their contributions matter.
+That's what Valkey represents, and it's why the response at Laracon India was so enthusiastic.
+The Laravel community has always understood the value of open-source software.
+Valkey fits right in.
 
 ## Join the Valkey Community
 
@@ -196,7 +210,8 @@ Whether you're adopting Valkey in your next project, contributing to the codebas
 * **GitHub**: [github.com/valkey-io/valkey](https://github.com/valkey-io/valkey) — Star the repo, open issues, and contribute
 * **Website**: [valkey.io](https://valkey.io/) — Documentation, release notes, and community resources
 * If you would like to contribute to the mission, please consider joining the [Valkey community](https://valkey.io/community/), where community members contribute and shape the future of the Valkey project.
-* Valkey is moving fast and the easiest way to stay ahead is to [subscribe](https://valkey.io/blog/valkey-newsletter-new/#email-signup) to the official Valkey newsletter. You can also follow along on Valkey social channels for the latest Valkey community news, event recaps, and project developments ([LinkedIn](https://www.linkedin.com/company/valkey/), [X](https://x.com/valkey_io), and [BlueSky](https://bsky.app/profile/valkeyio.bsky.social)).
+* Valkey is moving fast and the easiest way to stay ahead is to [subscribe](https://valkey.io/blog/valkey-newsletter-new/#email-signup) to the official Valkey newsletter.
+  You can also follow along on Valkey social channels for the latest Valkey community news, event recaps, and project developments ([LinkedIn](https://www.linkedin.com/company/valkey/), [X](https://x.com/valkey_io), and [BlueSky](https://bsky.app/profile/valkeyio.bsky.social)).
 
 ## Closing Thoughts
 
