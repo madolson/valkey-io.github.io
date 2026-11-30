@@ -63,8 +63,8 @@ Copy it as a starting point.
 Markdown joins the lines back into a paragraph, so nothing changes about how the post renders.
 GitHub anchors suggestions to lines, so a reviewer can rewrite one sentence instead of rewriting the paragraph.
 This is a convention for the source file, not a style directive: write sentences of whatever length the idea needs.
-    1. If you have already written a draft in paragraphs, `sed -E 's/([.!?]) +/\1\n/g' post.md` splits it for you.
-    It breaks on abbreviations like “e.g.”, so read the result before you commit it.
+    1. To find lines that hold more than one sentence, run `python3 scripts/sentence_per_line.py content/blog/YYYY-MM-DD-your-slug.md`.
+    If you have already written a draft in paragraphs, add `--fix` to split those lines in place.
 2. Cut weasel words.
 "Significantly faster" and "various improvements" imply a claim without making one.
 Replace them with the number, name, or link they stood in for, or delete them.
