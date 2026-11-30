@@ -58,7 +58,7 @@
     In the future it may change substantially or be removed entirely.</p>
 <hr />
 {% endif %}
-{%- set content_with_fixed_links %}{{< fix_links_docs content={page_contents} />}}{% endset -%}
+{%- set content_with_fixed_links %}{{< fix_links_docs content={page_contents} repo_url={"https://github.com/" ~ page.extra.source_repository ~ "/blob/" ~ page.extra.source_branch ~ "/"} />}}{% endset -%}
 {%- set content_html %}{{ content_with_fixed_links | markdown | safe }}{% endset -%}
 {{< heading_links content={content_html} />}}
 <div class="edit_box">

@@ -44,7 +44,9 @@
     {%- endfor -%}
 {% endcomponent arguments_parse %}
 
-{% component fix_links_command(content) %}
+{# repo_url: links from docs/commands/ or docs/topics/ to elsewhere in the
+   page's repo (../../COMPATIBILITY.md) go to that file on GitHub. #}
+{% component fix_links_command(content, repo_url="") %}{% if repo_url %}{% set content = content | regex_replace(pattern="\\]\\(\\.\\./\\.\\./(?P<path>[^)]*)\\)", rep="](" ~ repo_url ~ "$path)") %}{% endif %}
 {{ content
     | regex_replace(pattern="\\]\\(\\.\\./topics/(?P<fname>[^)]*?).md#(?P<hash>.*?)\\)", rep="](/topics/$fname#$hash)")
     | regex_replace(pattern="\\]\\(\\.\\./topics/(?P<fname>[^)]*?).md\\)", rep="](/topics/$fname)")

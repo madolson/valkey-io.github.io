@@ -161,7 +161,7 @@
 
 
 {% if command_description %}
-{%- set command_description_with_fixed_links %}{{< fix_links_command content={command_description} />}}{% endset -%}
+{%- set command_description_with_fixed_links %}{{< fix_links_command content={command_description} repo_url={"https://github.com/" ~ page.extra.source_repository ~ "/blob/" ~ page.extra.source_branch ~ "/"} />}}{% endset -%}
 {%- set command_description_html %}{{ command_description_with_fixed_links | markdown | safe }}{% endset -%}
 
 {{< heading_links content={command_description_html} />}}
