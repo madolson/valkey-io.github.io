@@ -6,11 +6,7 @@
 
 {% set command_description = load_data(path=config.extra.command_description_path ~ page.slug ~ ".md", required= false) %}
 {% set command_sources = [
-    load_data(path= config.extra.command_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_bloom_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_json_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_search_json_path ~ page.slug ~ ".json", required= false),
-    load_data(path= config.extra.command_large_object_json_path ~ page.slug ~ ".json", required= false)
+    load_data(path= config.extra.command_json_path ~ page.slug ~ ".json", required= false)
 ] %}
 
 {% set command_data = [s for s in command_sources if s] | first %}

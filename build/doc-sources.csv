@@ -1,0 +1,9 @@
+name,repository,branch,path,role
+valkey,valkey-io/valkey,unstable,valkey,core
+valkey-bloom,valkey-io/valkey-bloom,unstable,valkey-bloom,module
+valkey-json,valkey-io/valkey-json,unstable,valkey-json,module
+valkey-search,valkey-io/valkey-search,main,valkey-search,module
+valkey-ldap,valkey-io/valkey-ldap,main,valkey-ldap,module
+valkey-bundle,valkey-io/valkey-bundle,mainline,valkey-bundle,other
+valkey-large-object,valkey-io/valkey-large-object,main,valkey-large-object,module
+valkey-doc,valkey-io/valkey-doc,main,valkey-doc,fallback

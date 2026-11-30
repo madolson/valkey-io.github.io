@@ -28,19 +28,17 @@ theme = "github-dark-default"
 [extra]
 command_description_path = "../build-command-docs/"
 command_json_path = "../build-command-json/"
-command_bloom_json_path = "../build-bloom-command-json/"
-command_json_json_path = "../build-json-command-json/"
-command_search_json_path = "../build-search-command-json/"
-command_large_object_json_path = "../build-large-object-command-json/"
 doc_topic_path = "../build-topics/"
 
-# Documentation menu. The core menu is nav.yml in the valkey docs, next to
-# the topics directory. Other sources, such as modules, can provide a menu
-# file that is merged into it, in the order listed here. Without nav.yml, the
-# menu only has the command reference.
-nav_path = "../build-topics/../nav.yml"
-nav_sources_path = "../build-topics/../modules-nav/"
-nav_sources = ["valkey-bloom", "valkey-json", "valkey-search", "valkey-ldap", "valkey-bundle", "valkey-large-object"]
+# The repos the docs come from (see README).
+doc_sources_path = "../build/doc-sources.csv"
+
+# Documentation menu, gathered by build/init-docs.sh. The core menu is the
+# core repo's nav.yml. The other repos can provide a menu file that is merged
+# into it, in the order of doc_sources_path. Without nav.yml, the menu only
+# has the command reference.
+nav_path = "../build-nav/nav.yml"
+nav_sources_path = "../build-nav/"
 
 # Topics with known problems, shown with a "This page is under review" note.
 review_list = [
@@ -65,12 +63,3 @@ in = "client-development"
 title = "Valkey Admin"
 url = "https://valkey-admin.valkey.io/"
 in = "getting-started"
-
-# Labels shown next to menu entries from other sources, by source name. Only
-# modules get one; valkey-bundle isn't a module.
-[extra.nav_badges]
-"valkey-bloom" = "module"
-"valkey-json" = "module"
-"valkey-search" = "module"
-"valkey-ldap" = "module"
-"valkey-large-object" = "module"
