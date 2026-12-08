@@ -38,8 +38,8 @@ cards = [
     { url = "https://github.com/valkey-io/valkey/issues/new?assignees=&labels=&projects=&template=bug_report.md&title=%5BBUG%5D", text = "Report a Bug" },
     { url = "https://github.com/valkey-io/valkey/blob/unstable/SECURITY.md", text = "Security Policy" }
   ] },
-  { icon = "icon-book.svg", title = "Contribute to Documentation", description = "Help make Valkey easier to learn and use. Command pages and topic guides live next to the code, in valkey and in each module's repository, and welcome pull requests. Every page links to its source.", links = [
-    { url = "https://github.com/valkey-io/valkey/tree/unstable/docs", text = "Valkey Documentation Source" }
+  { icon = "icon-book.svg", title = "Contribute to Documentation", description = "Help make Valkey easier to learn and use. Documentation content, tutorials, and topic guides live in the valkey-doc repository and welcome pull requests.", links = [
+    { url = "https://github.com/valkey-io/valkey-doc", text = "valkey-doc Repository" }
   ] },
   { icon = "icon-bulb.svg", title = "Feature Requests", description = "We value your ideas! If you have a suggestion for a new feature, submit a feature request on GitHub and help shape the roadmap.", links = [
     { url = "https://github.com/valkey-io/valkey/issues/new?assignees=&labels=&projects=&template=feature_request.md&title=%5BNEW%5D", text = "Submit a Feature Request" }
