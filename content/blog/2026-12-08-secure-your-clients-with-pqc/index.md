@@ -152,11 +152,10 @@ The table shows server CPU time per handshake, with the client and server on the
 | c8g.2xlarge (Graviton4) | RSA-2048    | 1041 µs | 1082 µs        |
 | c8g.2xlarge (Graviton4) | ECDSA P-256 | 218 µs  | 259 µs         |
 
-The extra bytes are the 1184 B key share in the ClientHello and the 1088 B ciphertext in the ServerHello.
 The cost is paid once per connection, so long-lived connections reduce its impact.
-In practice, this cost should be negligible. 
+In practice, this cost should be negligible, but you should verify it with your own hardware.
 ## What to do next
 
-Move any Valkey server still on OpenSSL 3.0 to OpenSSL 3.5 or the official Valkey container images, then check that it negotiates `X25519MLKEM768` and allows TLS 1.3.
-Test `CONFIG SET tls-groups X25519MLKEM768` on one server and leave it in place long enough for clients to reconnect, watching the log for refused connections.
-Once the log stays clean, add `tls-groups X25519MLKEM768` to `valkey.conf`.
+You should confirm that all your Valkey servers negotiate `X25519MLKEM768` and allow TLS 1.3, then move any server still on OpenSSL 3.0 to OpenSSL 3.5 or an official Valkey container image.
+To test your clients, run `CONFIG SET tls-groups X25519MLKEM768` on one live server and watch the log while clients reconnect, using any refused client's address to find what still needs ML-KEM support.
+Once the log stays clean, add `tls-groups X25519MLKEM768` to `valkey.conf` to make the setting permanent.
