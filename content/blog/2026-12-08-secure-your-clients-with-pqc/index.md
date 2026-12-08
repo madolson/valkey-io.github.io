@@ -113,7 +113,7 @@ Groups = X25519MLKEM768
 OPENSSL_CONF=/path/to/openssl-pq.cnf valkey-server /path/to/valkey.conf
 ```
 
-## 
+## Testing your client configuration at runtime
 
 Because `tls-groups` can be changed at runtime, you can test requiring hybrid key exchange on a live server and switch back if a client can't connect.
 Start with one server and require the hybrid group:
