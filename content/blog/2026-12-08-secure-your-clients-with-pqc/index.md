@@ -1,5 +1,5 @@
 +++
-title = "Your Valkey clients should be secured with post-quantum cryptography"
+title = "Secure your Valkey clients with Post Quantum Cryptography"
 description = "Valkey already supports hybrid post-quantum key exchange when it runs on OpenSSL 3.5 or later. You can check what your server negotiates and require it once your clients are ready."
 date = 2026-12-08
 authors = ["madolson"]
