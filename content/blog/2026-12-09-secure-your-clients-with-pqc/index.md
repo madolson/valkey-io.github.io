@@ -20,8 +20,9 @@ For data in transit, the threat is that someone could record your encrypted Valk
 Production databases and caches often contain sensitive information such as PII, which should be protected at rest and in transit.
 This information needs to stay private long after the client has closed the connection.
 
-On [OpenSSL](https://openssl-library.org/) 3.5 or later, Valkey already negotiates the hybrid group by default when the client supports it.
-In this post I'll explain the new standards, show how to require post-quantum key exchange with the new `tls-groups` configuration, and test it at runtime without locking out your clients.
+On [OpenSSL](https://openssl-library.org/) 3.5 or later, Valkey already negotiates hybrid post-quantum key exchange by default when the client supports it.
+Valkey 9.2.2 adds the `tls-groups` configuration to require it, and the cost is small: about 40 to 60 microseconds of server CPU time per new connection.
+In this post I'll explain the new standards, show how to require post-quantum key exchange with `tls-groups`, and test it at runtime without locking out your clients.
 
 ## Introduction to hybrid post-quantum key exchange algorithms
 
@@ -168,12 +169,11 @@ The table shows server CPU time per handshake, with the client and server on the
 | c8g.2xlarge (Graviton4) | ECDSA P-256 | 218 µs  | 259 µs         | +41 µs | +19%     |
 
 The CPU time increase is during the starting handshake only and Valkey connections are typically long-lived, so the impact is minimal.
-You should still verify it with your own hardware.
 
 ## What to do next
 
 You should confirm that all your Valkey servers negotiate `X25519MLKEM768` and allow TLS 1.3, then move any server still on OpenSSL 3.0 to OpenSSL 3.5 or an official Valkey container image.
-`tls-groups` ships in Valkey 9.2.2, so get it from the [download page](/download/) when it's released.
-Until then, use the `OPENSSL_CONF` method from [Requiring PQC in older Valkey versions](#requiring-pqc-in-older-valkey-versions).
+`tls-groups` ships in Valkey 9.2.2, available from the [download page](/download/).
+On older versions, use the `OPENSSL_CONF` method from [Requiring PQC in older Valkey versions](#requiring-pqc-in-older-valkey-versions).
 To test your clients, run `CONFIG SET tls-protocols TLSv1.3 tls-groups X25519MLKEM768` on one live server and watch the log while clients reconnect, using any refused client's address to find what still needs ML-KEM support.
 Once the log stays clean, add `tls-protocols "TLSv1.3"` and `tls-groups X25519MLKEM768` to `valkey.conf` to make the settings permanent.
