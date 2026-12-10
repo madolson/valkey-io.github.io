@@ -22,7 +22,7 @@
     <id>{{ feed_url | safe }}</id>
     {%- for page in pages %}
     
-    {%- if (page.components[0] == "blog") or (section_id is defined and section_id == page.components[0])  -%}
+    {%- if ((page.components[0] == "blog") or (section_id is defined and section_id == page.components[0])) and page.extra?.unlisted != true -%}
     <entry xml:lang="{{ page.lang }}">
         <title>{{ page.title }}</title>
         <published>{{ page.date | date(format="%Y-%m-%dT%H:%M:%S%:z") }}</published>

@@ -248,3 +248,21 @@ A job runs daily at 15:00 UTC (07:00 PST / 08:00 PDT) and publishes any draft wh
 Dates are UTC, and the time of day is ignored, so use a date with no time.
 A post dated `2026-08-15` goes live that morning, Pacific time.
 Publish by hand if you need an exact time.
+
+### Unlisted posts
+
+Use an unlisted post instead of a draft when the link has to work before the post is announced, for example so a social post scheduled ahead of time gets a link preview.
+Set `unlisted = true` under `[extra]` and `in_search_index = false` at the top level, and set `date` to the day it should be announced.
+
+```text
++++
+date = 2026-08-15
+in_search_index = false
+[extra]
+unlisted = true
++++
+```
+
+The post builds at its normal URL as soon as it merges, but it stays out of the blog list, the home page, author pages, the feed, the sitemap, site search, and the previous and next links on other posts, and search engines are asked not to index it.
+Anyone with the URL can read it.
+The same daily job removes both settings once `date` arrives, and from then on it behaves like any other post.

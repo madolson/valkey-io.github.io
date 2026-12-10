@@ -92,7 +92,8 @@
             <div class="homepage-blog-section">
                 {% set blog_post_section = get_section(path="blog/_index.md") %}
                 {% set blog_count = section.extra.latest_blog_posts %}
-                {% set blog_posts = blog_post_section.pages[:blog_count] %}
+                {%- set listed = [p for p in blog_post_section.pages if p.extra?.unlisted != true] %}
+                {% set blog_posts = listed[:blog_count] %}
                 {% for post in blog_posts %}
                     {# The whole card is the link, so there is no separate call to action.
                        Featured images are 16:9 decoration; a thumbnail this narrow could only

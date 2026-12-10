@@ -7,7 +7,7 @@
     <h4>Posts by {{page.title}}</h4>
     <ul>
     {% for blogpost in blog_section.pages %}
-        {% if page.slug in blogpost.authors  %}
+        {% if page.slug in blogpost.authors and blogpost.extra?.unlisted != true %}
         <li><a href="{{ blogpost.permalink }}">{{ blogpost.title }}</a></li>
         {% endif %}
     {% endfor %}

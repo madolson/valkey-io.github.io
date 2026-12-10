@@ -11,8 +11,10 @@
 <div class="blog-landing">
   {# The lead is the newest post with extra.featured, or the newest post if
      none is featured. #}
-  {% set featured = [p for p in section.pages if p.extra?.featured == true] %}
-  {% if featured %}{% set lead = featured | first %}{% else %}{% set lead = section.pages | first %}{% endif %}
+  {#- Posts with extra.unlisted have a URL but stay off this page until they publish. #}
+  {%- set listed = [p for p in section.pages if p.extra?.unlisted != true] %}
+  {% set featured = [p for p in listed if p.extra?.featured == true] %}
+  {% if featured %}{% set lead = featured | first %}{% else %}{% set lead = listed | first %}{% endif %}
   {% set lead_types = lead.taxonomies.blog_type | default(value=[]) %}
   <a class="blog-lead" href="{{ lead.permalink }}">
     {{< blog_media post={lead} width={1200} height={675} />}}
@@ -44,7 +46,7 @@
        the script leaves it out of the unfiltered list, where it would be the
        row right below its own card; a type filter still finds it. #}
     <ul class="blog-list">
-      {% for post in section.pages %}
+      {% for post in listed %}
       {% set types = post.taxonomies.blog_type | default(value=[]) %}
       <li{% if types %} data-type="{{ types | first }}"{% endif %}{% if loop.first and post.permalink == lead.permalink %} data-lead{% endif %}>
         <a class="blog-row" href="{{ post.permalink }}">
