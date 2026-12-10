@@ -2,7 +2,8 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="ROBOTS" content="ALL" />
+    {#- Unlisted posts have a working URL before they are announced, so search engines skip them. #}
+    <meta name="ROBOTS" content="{% if page and page.extra?.unlisted == true %}NOINDEX{% else %}ALL{% endif %}" />
     <meta name="MSSmartTagsPreventParsing" content="true" />
     <meta name="Copyright" content="" />
     <meta name="keywords" content="open-source, valkey" />

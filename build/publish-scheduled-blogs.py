@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Release blog posts whose publish date has arrived.
 
-Scans `content/blog` for posts marked `draft = true` in their TOML frontmatter.
-Once a post's `date` has arrived, the `draft` key is removed so Zola will render
-it on the next build.
+Scans `content/blog` for posts marked `draft = true` or `unlisted = true` (under
+`[extra]`) in their TOML frontmatter. Once a post's `date` has arrived, the
+`draft` key is removed so Zola will render it on the next build, and an unlisted
+post has `unlisted` and `in_search_index = false` removed so it shows up in the
+blog list, the feed, the sitemap and search.
 
 Only the calendar date is compared, in UTC, so any time of day in `date` is
 ignored. Frontmatter is edited with `tomlkit`,
 which preserves the original formatting, comments, and line endings, so only the
-`draft` line changes.
+`draft`, `unlisted` and `in_search_index` lines change.
 
 Writes the released paths to $GITHUB_OUTPUT as `published`.
 """
@@ -96,12 +98,15 @@ def main():
 
         # Reading the key directly only ever sees the top-level table, so a
         # `draft` inside [extra], a comment, or a string is never confused
-        # for the real one.
-        if frontmatter.get("draft") is not True:
+        # for the real one. `unlisted` is read from [extra] only.
+        draft = frontmatter.get("draft") is True
+        extra = frontmatter.get("extra")
+        unlisted = hasattr(extra, "get") and extra.get("unlisted") is True
+        if not (draft or unlisted):
             continue
 
         if "date" not in frontmatter:
-            sys.exit(f"{path}: draft has no `date`, so it can never publish")
+            sys.exit(f"{path}: scheduled post has no `date`, so it can never publish")
 
         scheduled = publish_date(frontmatter["date"])
         if scheduled is None:
@@ -110,7 +115,12 @@ def main():
             print(f"holding {path} until {scheduled:%Y-%m-%d}")
             continue
 
-        del frontmatter["draft"]
+        if draft:
+            del frontmatter["draft"]
+        if unlisted:
+            del extra["unlisted"]
+            if frontmatter.get("in_search_index") is False:
+                del frontmatter["in_search_index"]
         with open(path, "w", encoding="utf-8", newline="") as handle:
             handle.write(text[:start] + tomlkit.dumps(frontmatter) + text[end:])
         print(f"releasing {path} (dated {scheduled:%Y-%m-%d})")

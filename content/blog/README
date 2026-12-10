@@ -38,6 +38,7 @@ featured_image = "/assets/media/featured/random-01.webp"
 |-------|-------------|
 | `extra.featured` | Set to `true` to show in the Featured sidebar |
 | `extra.featured_image` | Path to a featured image |
+| `extra.unlisted` | Set to `true`, with `in_search_index = false`, to give a post a working URL that stays out of the blog list, feed, sitemap, and search until its `date` (see "Unlisted posts" in `CONTRIBUTING-BLOG-POST.md`) |
 
 ### Post types
 

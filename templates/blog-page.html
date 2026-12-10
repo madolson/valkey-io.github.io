@@ -39,10 +39,10 @@
 
 {% include "includes/share-buttons.html" %}
 <div class="blog-nav">
-  {% if page.higher and page.higher.title %}
+  {% if page.higher and page.higher.title and page.higher.extra?.unlisted != true %}
   <a class="prev" href="{{page.higher.permalink}}">&laquo; {{page.higher.title}}</a>
   {% endif %}
-  {% if page.lower and page.lower.title %}
+  {% if page.lower and page.lower.title and page.lower.extra?.unlisted != true %}
   <a class="next" href="{{page.lower.permalink}}">{{page.lower.title}} &raquo; </a>
   {% endif %}
 </div>
