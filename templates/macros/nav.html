@@ -5,7 +5,7 @@
     The core menu defines the sections. A source's menu file can add topics to
     a core section ("section: <id>") or add a new section ("id: ..."),
     optionally placed after a core section ("after: <id>"). The files are
-    merged in the order given by config.extra.nav_sources.
+    merged in the order of the doc sources (build/doc-sources.toml).
 
     The menu is lenient: it leaves out what doesn't fit instead of failing the
     build. Topics that don't exist, entries for unknown sections, and
@@ -36,7 +36,8 @@
     {#- Menu files of other sources that exist. Entries that refer to unknown sections are
         never matched below, so they're left out. -#}
     {%- set sources = [] -%}
-    {%- for name in extra.nav_sources -%}
+    {%- set doc_sources = load_data(path=extra.doc_sources_path, format="toml") -%}
+    {%- for name in [s.name for s in doc_sources.source if s.role != "core"] -%}
         {%- set entries = load_data(path=extra.nav_sources_path ~ name ~ ".yml", format="yaml", required=false) -%}
         {%- if entries -%}
             {%- set_global sources = [...sources, {"name": name, "entries": entries}] -%}
@@ -132,7 +133,7 @@
     All commands that have a page, as a JSON list of
     {"name": "CONFIG GET", "container": "CONFIG", "group": "server", "slug": "config-get"}.
     The data comes from the command pages' front matter, written by
-    build/init-commands.sh from the command JSON files. For pages without it
+    build/init-docs.sh from the command JSON files. For pages without it
     (no jq, or stubs from an older init run), the command JSON file is read
     instead: same result, slower build.
 -#}
@@ -143,7 +144,7 @@
     {%- if page.extra?.command_name -%}
         {%- set_global index = [...index, {"name": page.extra.command_name, "container": page.extra.command_container, "group": page.extra.command_group, "slug": page.slug}] -%}
     {%- else -%}
-        {%- for json_path in [extra.command_json_path, extra.command_bloom_json_path, extra.command_json_json_path, extra.command_search_json_path, extra.command_large_object_json_path] -%}
+        {%- for json_path in [extra.command_json_path] -%}
             {%- set data = load_data(path=json_path ~ page.slug ~ ".json", required=false) -%}
             {%- if data -%}
                 {%- set key = data | keys | first -%}
@@ -262,6 +263,15 @@
 {%- endif %}
 {% endcomponent nav_pager %}
 
+{#- The label shown next to a doc source's menu entries: "module" for the
+    repos with the role "module" in build/doc-sources.toml, otherwise none. -#}
+{% component nav_badge(source, extra) %}
+{%- set doc_sources = load_data(path=extra.doc_sources_path, format="toml") -%}
+{%- for s in doc_sources.source -%}
+    {%- if s.name == source and s.role == "module" -%}module{%- endif -%}
+{%- endfor -%}
+{% endcomponent nav_badge %}
+
 {#- A topic's title: `title` if set, otherwise the title in the topic's front matter. -#}
 {% component nav_topic_title(slug, extra, title="") %}
 {%- if title -%}{{ title }}{%- else -%}
@@ -284,7 +294,7 @@
     row is the toggle for its commands instead.
 -#}
 {% component nav_menu_item(slug, title, source, current, related, extra, commands=[], current_command="", label="") %}
-{%- set badge = extra.nav_badges[source] | default(value="") -%}
+{%- set badge %}{{< nav_badge source={source} extra={extra} />}}{% endset -%}
 {%- if commands and slug == current %}
 <li>
     <details class="docs-menu-current-topic" open>
@@ -388,7 +398,7 @@
         {%- else %}
         <li>
             <details{% if section.id == open %} open{% endif %}>
-                {%- set section_badge = extra.nav_badges[section.source] | default(value="") %}
+                {%- set section_badge %}{{< nav_badge source={section.source} extra={extra} />}}{% endset %}
                 <summary>{{ section.title }}{% if section_badge %} <span class="docs-menu-badge">{{ section_badge }}</span>{% endif %}</summary>
                 <ul>
                     {%- if section.landing %}

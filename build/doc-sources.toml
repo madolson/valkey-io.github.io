@@ -1,0 +1,84 @@
+# The repos the documentation comes from. See "Building additional content"
+# in README.md.
+#
+# One [[source]] table per repo. Their order is the menu merge order: the
+# other repos' menu files are merged into the core menu in this order.
+#
+# name        The repo's name in the menu data and the stub comments, and the
+#             name of its fallback menu file (modules-nav/<name>.yml in the
+#             fallback repo).
+# repository  The GitHub repo (owner/name) that build/checkout-doc-sources.sh
+#             clones, and where "Update this Page on GitHub!" points.
+# branch      The branch to clone and link to. To build against a fork's
+#             branch, change repository and branch.
+# path        The checkout directory, relative to the directory that holds
+#             this repo.
+# role        One of:
+#               core      valkey: the core menu (docs/nav.yml), groups.json and
+#                         the generated module API reference. Exactly one.
+#               module    A module: its menu entries get a "module" label.
+#               fallback  valkey-doc: pages, menus and data files that haven't
+#                         moved to a code repo yet, and pages that live there,
+#                         such as the Valkey Bundle page. Its menu files that
+#                         no source is named after are merged last. Exactly one.
+#
+# To add a module, add a [[source]] table with role = "module" where its menu
+# entries should go, for example:
+#
+#   [[source]]
+#   name = "valkey-example"
+#   repository = "valkey-io/valkey-example"
+#   branch = "main"
+#   path = "valkey-example"
+#   role = "module"
+#
+# build/doc-sources.py checks this file and prints it for the shell scripts.
+
+[[source]]
+name = "valkey"
+repository = "valkey-io/valkey"
+branch = "unstable"
+path = "valkey"
+role = "core"
+
+[[source]]
+name = "valkey-bloom"
+repository = "valkey-io/valkey-bloom"
+branch = "unstable"
+path = "valkey-bloom"
+role = "module"
+
+[[source]]
+name = "valkey-json"
+repository = "valkey-io/valkey-json"
+branch = "unstable"
+path = "valkey-json"
+role = "module"
+
+[[source]]
+name = "valkey-search"
+repository = "valkey-io/valkey-search"
+branch = "main"
+path = "valkey-search"
+role = "module"
+
+[[source]]
+name = "valkey-ldap"
+repository = "valkey-io/valkey-ldap"
+branch = "main"
+path = "valkey-ldap"
+role = "module"
+
+[[source]]
+name = "valkey-large-object"
+repository = "valkey-io/valkey-large-object"
+branch = "main"
+path = "valkey-large-object"
+role = "module"
+
+[[source]]
+name = "valkey-doc"
+repository = "valkey-io/valkey-doc"
+branch = "main"
+path = "valkey-doc"
+role = "fallback"
